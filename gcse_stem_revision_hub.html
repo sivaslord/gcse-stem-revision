@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEMForge GCSE | UK Revision Hub (AQA & Edexcel)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        maths: { light: '#eff6ff', main: '#2563eb', dark: '#1e3a8a', border: '#bfdbfe' },
+                        biology: { light: '#ecfdf5', main: '#059669', dark: '#064e3b', border: '#a7f3d0' },
+                        chemistry: { light: '#f5f3ff', main: '#7c3aed', dark: '#4c1d95', border: '#ddd6fe' },
+                        physics: { light: '#fff7ed', main: '#ea580c', dark: '#7c2d12', border: '#fed7aa' },
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Minimal utility classes for 3D flashcard flip & smooth scrollbars */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.4); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(156, 163, 175, 0.7); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand & Mobile Menu -->
+            <div class="flex items-center gap-3">
+                <button id="mobileMenuBtn" class="lg:hidden p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Toggle Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+                <div onclick="navigateTo('dashboard')" class="flex items-center gap-2.5 cursor-pointer group">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                    </div>
+                    <div>
+                        <span class="font-extrabold text-lg tracking-tight">STEMForge <span class="text-indigo-600 dark:text-indigo-400">GCSE</span></span>
+                        <span class="hidden sm:inline-block ml-2 text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">AQA / Edexcel</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Center / Right Controls: Pomodoro, Quick Reference, Theme Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Pomodoro Timer Pill -->
+                <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 rounded-xl">
+                    <span id="pomoModeBadge" class="hidden md:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300">Focus</span>
+                    <span id="pomoDisplay" class="font-mono font-bold text-sm sm:text-base text-slate-800 dark:text-slate-100 px-1">25:00</span>
+                    <button id="pomoToggleBtn" onclick="togglePomodoro()" class="p-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white transition-colors" title="Start / Pause Pomodoro">
+                        <svg id="pomoPlayIcon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                        <svg id="pomoPauseIcon" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 20 20"><path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z"/></svg>
+                    </button>
+                    <button onclick="resetPomodoro()" class="p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition-colors" title="Reset Timer">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </button>
+                </div>
+
+                <!-- Reference Drawer Trigger -->
+                <button onclick="openRefDrawer()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-300 dark:border-amber-800/70 transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span class="hidden sm:inline">Equations & Periodic Table</span>
+                    <span class="sm:hidden">Ref</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button id="themeToggleBtn" onclick="toggleDarkMode()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors" aria-label="Toggle Dark Mode">
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout Shell -->
+    <div class="flex-1 max-w-7xl w-full mx-auto flex relative">
+        
+        <!-- Mobile Sidebar Backdrop -->
+        <div id="sidebarBackdrop" onclick="closeMobileMenu()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+        <!-- Left Navigation Sidebar -->
+        <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-40 w-72 h-[calc(100vh-4rem)] bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 p-4 flex flex-col justify-between transition-transform duration-200 -translate-x-full lg:translate-x-0 overflow-y-auto">
+            <div class="space-y-6">
+                <!-- Overview Nav -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Overview</p>
+                    <button onclick="navigateTo('dashboard')" id="nav-dashboard" class="nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all">
+                        <span class="flex items-center gap-3">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                            Revision Dashboard
+                        </span>
+                    </button>
+                </div>
+
+                <!-- GCSE Subjects -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">GCSE Subjects (9–1)</p>
+                    <div class="space-y-1.5" id="subjectNavList">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Quick Tools -->
+                <div>
+                    <p class="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">Exam Toolkit</p>
+                    <div class="space-y-1">
+                        <button onclick="openRefDrawer('equations')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                            Physics & Maths Equations
+                        </button>
+                        <button onclick="openRefDrawer('periodic')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                            Periodic Table Lookup
+                        </button>
+                        <button onclick="openRefDrawer('converter')" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            SI Unit & Prefix Converter
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Streak & Reset Footer -->
+            <div class="pt-4 mt-6 border-t border-slate-200 dark:border-slate-800 space-y-3">
+                <div class="bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 rounded-xl p-3 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-xl">🔥</span>
+                        <div>
+                            <p class="text-xs font-bold text-slate-800 dark:text-slate-100"><span id="sidebarStreak">1</span> Day Streak</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400">Keep revising daily!</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-mono font-bold text-amber-600 dark:text-amber-400" id="sidebarMastery">0%</span>
+                </div>
+                <button onclick="confirmResetProgress()" class="w-full text-center text-xs text-slate-400 hover:text-rose-500 transition-colors py-1">
+                    Reset Saved Progress
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Workspace Content -->
+        <main id="mainContent" class="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+            <!-- Dynamically rendered view -->
+        </main>
+    </div>
+
+    <!-- Quick Reference & Equation Drawer Modal -->
+    <div id="refDrawerModal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeRefDrawer()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"></div>
+        <div class="fixed inset-y-0 right-0 max-w-2xl w-full bg-white dark:bg-slate-900 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col z-10">
+            <!-- Drawer Header -->
+            <div class="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg sm:text-xl font-bold">GCSE STEM Exam Reference</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">AQA & Edexcel specification formulas, periodic elements & SI prefixes</p>
+                </div>
+                <button onclick="closeRefDrawer()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Drawer Tabs -->
+            <div class="px-4 sm:px-6 pt-3 border-b border-slate-200 dark:border-slate-800 flex gap-2 overflow-x-auto">
+                <button onclick="switchRefTab('equations')" id="refTab-equations" class="ref-tab px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">Formula Sheet</button>
+                <button onclick="switchRefTab('periodic')" id="refTab-periodic" class="ref-tab px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">Periodic Table</button>
+                <button onclick="switchRefTab('converter')" id="refTab-converter" class="ref-tab px-4 py-2.5 text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">Unit Converter</button>
+            </div>
+
+            <!-- Drawer Body -->
+            <div id="refDrawerBody" class="flex-1 overflow-y-auto p-4 sm:p-6">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast / Notification Banner (Replaces alert) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirmation Modal (Replaces confirm) -->
+    <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4">
+        <div onclick="closeConfirmModal()" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+        <div class="relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+            <h3 class="text-lg font-bold mb-2">Reset All Revision Progress?</h3>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">This will clear your completed topics, flashcard confidence ratings, and quiz scores stored in this browser.</p>
+            <div class="flex justify-end gap-3">
+                <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700">Cancel</button>
+                <button onclick="executeResetProgress()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white">Reset Everything</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. COMPREHENSIVE UK GCSE STEM CURRICULUM DATA
+        // ==========================================
+        const CURRICULUM = {
+            maths: {
+                id: 'maths',
+                name: 'Mathematics',
+                spec: 'AQA 8300 / Edexcel 1MA1',
+                color: 'blue',
+                accentBg: 'bg-blue-600',
+                accentText: 'text-blue-600 dark:text-blue-400',
+                softBg: 'bg-blue-50 dark:bg-blue-950/40',
+                borderCol: 'border-blue-200 dark:border-blue-800/60',
+                icon: '∑',
+                description: 'Higher & Foundation Tier core skills: algebraic manipulation, circle theorems, trigonometry, and probability.',
+                topics: [
+                    {
+                        id: 'm-algebra',
+                        title: 'Algebra & Quadratics',
+                        tier: 'Foundation & Higher',
+                        summary: 'Master factorising quadratics, solving simultaneous equations, completing the square, and applying the quadratic formula.',
+                        keyConcepts: [
+                            { heading: 'Factorising Quadratics (x² + bx + c = 0)', text: 'Find two numbers that multiply to give c and add to give b. Set each bracket equal to zero to solve.' },
+                            { heading: 'Difference of Two Squares', text: 'a² − b² ≡ (a + b)(a − b). Always check for this pattern first (e.g., 4x² − 25 = (2x + 5)(2x − 5)).' },
+                            { heading: 'Completing the Square (Higher)', text: 'x² + bx + c = (x + b/2)² − (b/2)² + c. Gives the turning point (−b/2, −(b/2)² + c) directly.' }
+                        ],
+                        formulas: [
+                            { name: 'Quadratic Formula', eq: 'x = (−b ± √(b² − 4ac)) / 2a', memorize: true },
+                            { name: 'Gradient of a Line', eq: 'm = (y₂ − y₁) / (x₂ − x₁)', memorize: true }
+                        ],
+                        examTips: [
+                            'Command word "Solve": You must find numerical value(s) for x, not just factorise into brackets.',
+                            'Pitfall: When using the quadratic formula with a negative b (e.g. b = −5), write −(−5) = +5 and put (−5)² in brackets so your calculator gives +25, not −25.'
+                        ]
+                    },
+                    {
+                        id: 'm-geometry',
+                        title: 'Geometry & Circle Theorems',
+                        tier: 'Higher Focus',
+                        summary: 'Angle rules in polygons, congruence, similarity, and the 7 essential GCSE circle theorems for multi-step proofs.',
+                        keyConcepts: [
+                            { heading: 'Interior & Exterior Angles', text: 'Sum of exterior angles of ANY polygon = 360°. Interior angle = 180° − Exterior angle.' },
+                            { heading: 'Key Circle Theorems', text: '1) Angle at centre is twice angle at circumference. 2) Angle in a semicircle is 90°. 3) Opposite angles in a cyclic quadrilateral sum to 180°.' },
+                            { heading: 'Alternate Segment Theorem', text: 'The angle between a tangent and a chord through the point of contact equals the angle in the alternate segment.' }
+                        ],
+                        formulas: [
+                            { name: 'Area of a Trapezium', eq: 'Area = ½(a + b)h', memorize: false },
+                            { name: 'Arc Length & Sector Area', eq: 'Arc = (θ/360) × πd  |  Area = (θ/360) × πr²', memorize: true }
+                        ],
+                        examTips: [
+                            'Always quote exact geometric reasons (e.g., "Alternate angles are equal", NOT "Z-angles") to earn full communication marks.'
+                        ]
+                    },
+                    {
+                        id: 'm-trig',
+                        title: 'Trigonometry & Pythagoras',
+                        tier: 'Foundation & Higher',
+                        summary: 'Right-angled SOHCAHTOA, exact trigonometric values, and Sine/Cosine rules for non-right-angled triangles.',
+                        keyConcepts: [
+                            { heading: 'SOH CAH TOA (Right-Angled)', text: 'sin(θ) = Opp/Hyp, cos(θ) = Adj/Hyp, tan(θ) = Opp/Adj. Use inverse functions (sin⁻¹, cos⁻¹, tan⁻¹) when finding an angle.' },
+                            { heading: 'Exact Values to Memorise', text: 'sin(30°) = 0.5, cos(60°) = 0.5, tan(45°) = 1, sin(90°) = 1, cos(0°) = 1.' },
+                            { heading: 'Non-Right-Angled Triangles (Higher)', text: 'Use Sine Rule when you have an opposite angle-side pair. Use Cosine Rule for SAS (two sides & included angle) or SSS.' }
+                        ],
+                        formulas: [
+                            { name: 'Pythagoras Theorem', eq: 'a² + b² = c²', memorize: true },
+                            { name: 'Sine Rule (Higher)', eq: 'a / sin A = b / sin B = c / sin C', memorize: false },
+                            { name: 'Cosine Rule (Higher)', eq: 'a² = b² + c² − 2bc cos A', memorize: false }
+                        ],
+                        examTips: [
+                            'Ensure your calculator is in Degrees mode ("D" or "DEG" at the top of the screen), never Radians ("R").'
+                        ]
+                    },
+                    {
+                        id: 'm-stats',
+                        title: 'Statistics & Probability',
+                        tier: 'Foundation & Higher',
+                        summary: 'Tree diagrams, conditional probability, Venn diagrams, cumulative frequency, and histograms.',
+                        keyConcepts: [
+                            { heading: 'AND / OR Probability Rules', text: 'P(A and B) = P(A) × P(B) for independent events. P(A or B) = P(A) + P(B) for mutually exclusive events.' },
+                            { heading: 'Conditional Probability (Without Replacement)', text: 'Reduce both the numerator (if same item picked) and denominator by 1 on the second branch of your tree diagram.' },
+                            { heading: 'Histograms (Higher)', text: 'Area of bar = Frequency. Vertical axis is Frequency Density = Frequency ÷ Class Width.' }
+                        ],
+                        formulas: [
+                            { name: 'Frequency Density', eq: 'Frequency Density = Frequency / Class Width', memorize: true },
+                            { name: 'Interquartile Range (IQR)', eq: 'IQR = Upper Quartile (Q₃) − Lower Quartile (Q₁)', memorize: true }
+                        ],
+                        examTips: [
+                            'Leave probabilities as unsimplified fractions during intermediate tree diagram steps to make adding branches easier.'
+                        ]
+                    }
+                ],
+                flashcards: [
+                    { id: 'm-fc-1', topic: 'Algebra', q: 'What is the Quadratic Formula?', a: 'x = (−b ± √(b² − 4ac)) / 2a' },
+                    { id: 'm-fc-2', topic: 'Geometry', q: 'What do opposite angles in a cyclic quadrilateral add up to?', a: '180° (All four vertices must touch the circumference of the circle).' },
+                    { id: 'm-fc-3', topic: 'Trigonometry', q: 'What is the exact value of sin(30°) and tan(45°)?', a: 'sin(30°) = 0.5 (or ½) and tan(45°) = 1.' },
+                    { id: 'm-fc-4', topic: 'Statistics', q: 'How do you calculate Frequency Density for a histogram?', a: 'Frequency Density = Frequency ÷ Class Width.' },
+                    { id: 'm-fc-5', topic: 'Algebra', q: 'What is the turning point of y = (x − 3)² + 7?', a: '(3, 7) — remember the x-coordinate sign flips inside the bracket!' }
+                ],
+                quiz: [
+                    {
+                        id: 'm-q-1',
+                        type: 'mcq',
+                        question: 'Solve the quadratic equation: x² − 5x − 14 = 0',
+                        options: ['x = 7 or x = −2', 'x = −7 or x = 2', 'x = 7 or x = 2', 'x = −7 or x = −2'],
+                        answer: 0,
+                        explanation: 'Find two numbers that multiply to −14 and add to −5: these are −7 and +2. Factorising gives (x − 7)(x + 2) = 0, so x = 7 or x = −2.'
+                    },
+                    {
+                        id: 'm-q-2',
+                        type: 'numeric',
+                        question: 'A right-angled triangle has a hypotenuse of 13 cm and one shorter side of 5 cm. Calculate the length of the other shorter side in cm.',
+                        answer: 12,
+                        unit: 'cm',
+                        explanation: 'Using Pythagoras: a² + b² = c² → a² + 5² = 13² → a² = 169 − 25 = 144 → a = √144 = 12 cm.'
+                    },
+                    {
+                        id: 'm-q-3',
+                        type: 'mcq',
+                        question: 'A bag contains 4 red and 6 blue counters. Two counters are taken at random WITHOUT replacement. What is the probability both are red?',
+                        options: ['12/90 (2/15)', '16/100 (4/25)', '4/10 (2/5)', '12/100 (3/25)'],
+                        answer: 0,
+                        explanation: 'First red: 4/10. Second red (without replacement): 3/9. Multiply along the branches: (4/10) × (3/9) = 12/90 = 2/15.'
+                    },
+                    {
+                        id: 'm-q-4',
+                        type: 'numeric',
+                        question: 'Calculate the size of one exterior angle of a regular octagon (8 sides) in degrees.',
+                        answer: 45,
+                        unit: '°',
+                        explanation: 'The sum of exterior angles of any polygon is 360°. For a regular octagon: 360° ÷ 8 = 45°.'
+                    }
+                ]
+            },
+
+            biology: {
+                id: 'biology',
+                name: 'Biology',
+                spec: 'AQA 8461 / Edexcel 1BI0',
+                color: 'emerald',
+                accentBg: 'bg-emerald-600',
+                accentText: 'text-emerald-600 dark:text-emerald-400',
+                softBg: 'bg-emerald-50 dark:bg-emerald-950/40',
+                borderCol: 'border-emerald-200 dark:border-emerald-800/60',
+                icon: '🧬',
+                description: 'Cell biology, human & plant organ systems, photosynthesis & respiration, and inheritance & evolution.',
+                topics: [
+                    {
+                        id: 'b-cells',
+                        title: 'Cell Biology & Transport',
+                        tier: 'Paper 1 Core',
+                        summary: 'Eukaryotic vs prokaryotic cells, microscopy magnification calculations, mitosis, and diffusion, osmosis & active transport.',
+                        keyConcepts: [
+                            { heading: 'Prokaryotic vs Eukaryotic', text: 'Prokaryotes (bacteria) have no nucleus—DNA is a single circular loop + plasmids. Eukaryotes (plant/animal) have membrane-bound nuclei.' },
+                            { heading: 'Osmosis Definition', text: 'Net movement of water molecules from a region of higher water potential (dilute) to lower water potential (concentrated) across a partially permeable membrane.' },
+                            { heading: 'Active Transport', text: 'Moves substances against a concentration gradient (low to high). Requires energy (ATP) from aerobic respiration in mitochondria.' }
+                        ],
+                        formulas: [
+                            { name: 'Microscopy Magnification', eq: 'Magnification = Image Size / Real Size (I = A × M)', memorize: true }
+                        ],
+                        examTips: [
+                            'Always convert millimetres (mm) to micrometres (µm) by multiplying by 1,000 before using I = A × M.',
+                            'Never say active transport "creates energy"—say it "uses energy released from respiration".'
+                        ]
+                    },
+                    {
+                        id: 'b-org',
+                        title: 'Organisation & Enzymes',
+                        tier: 'Paper 1 Core',
+                        summary: 'Digestive enzymes, lock-and-key theory, heart & blood vessels, CHD treatments, and plant transport (xylem & phloem).',
+                        keyConcepts: [
+                            { heading: 'Enzyme Denaturation', text: 'High temperatures or extreme pH break bonds holding the enzyme together, changing the shape of the active site so the substrate no longer fits.' },
+                            { heading: 'Digestive Enzymes', text: 'Amylase (starch → sugars), Protease (proteins → amino acids), Lipase (lipids → fatty acids + glycerol). Bile emulsifies fats and neutralises stomach acid.' },
+                            { heading: 'Xylem vs Phloem', text: 'Xylem: dead hollow tubes, water & minerals up (transpiration stream). Phloem: living cells, dissolved sugars both ways (translocation).' }
+                        ],
+                        formulas: [
+                            { name: 'Rate of Enzyme Reaction', eq: 'Rate = 1000 / time (s⁻¹)  or  Change / Time', memorize: true }
+                        ],
+                        examTips: [
+                            'Enzymes are NOT alive, so they do not "die" at high temperatures—they "denature".'
+                        ]
+                    },
+                    {
+                        id: 'b-bio',
+                        title: 'Bioenergetics (Photosynthesis & Respiration)',
+                        tier: 'Paper 1 Core',
+                        summary: 'Endothermic photosynthesis, limiting factors, aerobic vs anaerobic respiration, and oxygen debt.',
+                        keyConcepts: [
+                            { heading: 'Photosynthesis Equation', text: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂ (Endothermic: transfers energy from light to chemical stores via chlorophyll).' },
+                            { heading: 'Limiting Factors', text: 'Light intensity, CO₂ concentration, and temperature. Light intensity obeys the inverse square law (1 / d²).' },
+                            { heading: 'Anaerobic Respiration & Oxygen Debt', text: 'In muscles: Glucose → Lactic acid (releases much less energy). Oxygen debt is the extra O₂ needed after exercise to break down lactic acid in the liver.' }
+                        ],
+                        formulas: [
+                            { name: 'Inverse Square Law (Higher)', eq: 'Relative Light Intensity ∝ 1 / distance²', memorize: true }
+                        ],
+                        examTips: [
+                            'When describing limiting factor graphs, state what limits the rate on the rising slope AND what takes over when the line flattens.'
+                        ]
+                    },
+                    {
+                        id: 'b-genetics',
+                        title: 'Inheritance, Variation & Evolution',
+                        tier: 'Paper 2 Core',
+                        summary: 'Meiosis vs mitosis, DNA structure, Punnett squares, dominant/recessive disorders, and natural selection.',
+                        keyConcepts: [
+                            { heading: 'Mitosis vs Meiosis', text: 'Mitosis: 2 genetically identical diploid cells (growth/repair). Meiosis: 4 genetically non-identical haploid gametes (half chromosome number).' },
+                            { heading: 'Inherited Disorders', text: 'Polydactyly (extra fingers/toes) is caused by a DOMINANT allele. Cystic fibrosis (thick mucus) is caused by a RECESSIVE allele.' },
+                            { heading: 'Natural Selection', text: 'Genetic variation → competition/selection pressure → better-adapted individuals survive & reproduce → pass advantageous alleles to offspring.' }
+                        ],
+                        formulas: [
+                            { name: 'Human Chromosome Count', eq: 'Body cells = 46 (23 pairs)  |  Gametes = 23', memorize: true }
+                        ],
+                        examTips: [
+                            'In Punnett square questions, always clearly state the phenotype ratio AND identify which offspring have the disorder.'
+                        ]
+                    }
+                ],
+                flashcards: [
+                    { id: 'b-fc-1', topic: 'Cell Biology', q: 'How many micrometres (µm) are in 1 millimetre (mm)?', a: '1,000 µm (1 mm = 1000 µm).' },
+                    { id: 'b-fc-2', topic: 'Organisation', q: 'What are the two functions of bile in digestion?', a: '1) Neutralises stomach HCl to provide alkaline optimum pH for small intestine enzymes. 2) Emulsifies fats to increase surface area for lipase.' },
+                    { id: 'b-fc-3', topic: 'Bioenergetics', q: 'State the balanced symbol equation for photosynthesis.', a: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂' },
+                    { id: 'b-fc-4', topic: 'Genetics', q: 'Is Cystic Fibrosis caused by a dominant or recessive allele?', a: 'Recessive allele (a person must inherit two copies, cc, to have the disorder).' },
+                    { id: 'b-fc-5', topic: 'Organisation', q: 'Which blood vessel carries oxygenated blood from the lungs to the left atrium?', a: 'The Pulmonary Vein (the only vein carrying oxygenated blood).' }
+                ],
+                quiz: [
+                    {
+                        id: 'b-q-1',
+                        type: 'numeric',
+                        question: 'A student views a cheek cell under a microscope. The image size is 24 mm and the magnification is ×400. Calculate the real size of the cell in micrometres (µm).',
+                        answer: 60,
+                        unit: 'µm',
+                        explanation: 'Convert 24 mm to µm: 24 × 1000 = 24,000 µm. Real size = Image ÷ Magnification = 24,000 ÷ 400 = 60 µm.'
+                    },
+                    {
+                        id: 'b-q-2',
+                        type: 'mcq',
+                        question: 'Why does the rate of an enzyme-controlled reaction drop rapidly above 45°C?',
+                        options: [
+                            'The enzyme denatures and the active site changes shape',
+                            'The enzyme is killed by the heat',
+                            'The substrate molecules move too slowly to collide',
+                            'The activation energy increases permanently'
+                        ],
+                        answer: 0,
+                        explanation: 'High thermal energy breaks the bonds holding the protein structure together, altering the 3D shape of the active site (denaturation) so the substrate can no longer bind.'
+                    },
+                    {
+                        id: 'b-q-3',
+                        type: 'mcq',
+                        question: 'Two parents are heterozygous carriers (Cc) for cystic fibrosis. What is the percentage probability their child will have cystic fibrosis?',
+                        options: ['25%', '50%', '75%', '0%'],
+                        answer: 0,
+                        explanation: 'Crossing Cc × Cc produces genotypes CC, Cc, Cc, cc. Only cc (1 out of 4 = 25%) expresses the recessive condition.'
+                    },
+                    {
+                        id: 'b-q-4',
+                        type: 'mcq',
+                        question: 'Which tissue transports dissolved sugars from the leaves to the rest of the plant?',
+                        options: ['Phloem (by translocation)', 'Xylem (by transpiration)', 'Spongy mesophyll', 'Root hair cells'],
+                        answer: 0,
+                        explanation: 'Phloem consists of living cells with sieve plates that transport dissolved sugars (sucrose) up and down the plant via translocation.'
+                    }
+                ]
+            },
+
+            chemistry: {
+                id: 'chemistry',
+                name: 'Chemistry',
+                spec: 'AQA 8462 / Edexcel 1CH0',
+                color: 'violet',
+                accentBg: 'bg-violet-600',
+                accentText: 'text-violet-600 dark:text-violet-400',
+                softBg: 'bg-violet-50 dark:bg-violet-950/40',
+                borderCol: 'border-violet-200 dark:border-violet-800/60',
+                icon: '⚗️',
+                description: 'Atomic structure & periodic table trends, bonding & properties, moles calculations, and electrolysis.',
+                topics: [
+                    {
+                        id: 'c-atoms',
+                        title: 'Atomic Structure & Periodic Table',
+                        tier: 'Paper 1 Core',
+                        summary: 'Subatomic particles, isotopes, electronic configurations (2,8,8), and Group 1, 7 & 0 reactivity trends.',
+                        keyConcepts: [
+                            { heading: 'Isotopes', text: 'Atoms of the same element with the same number of protons (atomic number) but different numbers of neutrons (mass number).' },
+                            { heading: 'Group 1 (Alkali Metals) Trend', text: 'Reactivity INCREASES down the group: atoms get larger, outer electron is further from nucleus with more shielding, so it is lost more easily.' },
+                            { heading: 'Group 7 (Halogens) Trend', text: 'Reactivity DECREASES down the group: larger atoms have weaker electrostatic attraction to gain an incoming outer electron.' }
+                        ],
+                        formulas: [
+                            { name: 'Relative Atomic Mass (Ar)', eq: 'Ar = Σ(Isotope Mass × % Abundance) / 100', memorize: true }
+                        ],
+                        examTips: [
+                            'When explaining reactivity trends, always mention 3 things: atomic radius (distance), electron shielding, and electrostatic attraction to the nucleus.'
+                        ]
+                    },
+                    {
+                        id: 'c-bonding',
+                        title: 'Bonding, Structure & Properties',
+                        tier: 'Paper 1 Core',
+                        summary: 'Ionic lattices, simple covalent molecules, giant covalent structures (diamond, graphite, graphene), and metallic bonding.',
+                        keyConcepts: [
+                            { heading: 'Ionic Compounds', text: 'Metal + non-metal electron transfer. High melting points due to strong electrostatic forces between oppositely charged ions. Conduct ONLY when molten or aqueous (ions free to move).' },
+                            { heading: 'Simple Covalent Molecules', text: 'Low melting/boiling points because weak intermolecular forces between molecules require little energy to overcome (covalent bonds do NOT break!).' },
+                            { heading: 'Graphite vs Diamond', text: 'Graphite: each C forms 3 covalent bonds → layers slide + 1 delocalised electron per atom conducts electricity. Diamond: 4 bonds → hard, no conduction.' }
+                        ],
+                        formulas: [
+                            { name: 'Surface Area to Volume Ratio', eq: 'SA : V Ratio = Surface Area / Volume', memorize: true }
+                        ],
+                        examTips: [
+                            'Never say "ionic bonds have intermolecular forces" or "covalent bonds break when water boils". Distinguish clearly between ions, molecules, and delocalised electrons.'
+                        ]
+                    },
+                    {
+                        id: 'c-quant',
+                        title: 'Quantitative Chemistry (Moles)',
+                        tier: 'Paper 1 Core',
+                        summary: 'Conservation of mass, relative formula mass (Mr), moles, limiting reactants, concentration, and percentage yield.',
+                        keyConcepts: [
+                            { heading: 'The Mole & Avogadro Constant', text: 'One mole of any substance contains 6.02 × 10²³ particles and has a mass in grams equal to its Mr.' },
+                            { heading: 'Concentration Conversions', text: 'Convert cm³ to dm³ by dividing by 1,000. Concentration (mol/dm³) = Moles ÷ Volume (dm³).' },
+                            { heading: 'Atom Economy vs Percentage Yield', text: 'Atom economy = (Mr of desired product ÷ Sum of Mr of all reactants) × 100. High atom economy reduces waste and improves sustainability.' }
+                        ],
+                        formulas: [
+                            { name: 'Moles from Mass', eq: 'Moles = Mass (g) / Mr', memorize: true },
+                            { name: 'Solution Concentration', eq: 'Concentration (mol/dm³) = Moles / Volume (dm³)', memorize: true }
+                        ],
+                        examTips: [
+                            'In reacting mass calculations, follow the 3-step rhythm: 1) Moles of known, 2) Molar ratio from balanced equation, 3) Mass of unknown.'
+                        ]
+                    },
+                    {
+                        id: 'c-changes',
+                        title: 'Chemical Changes & Electrolysis',
+                        tier: 'Paper 1 Core',
+                        summary: 'Reactivity series, acid + base/carbonate/metal reactions, pH scale, and molten vs aqueous electrolysis.',
+                        keyConcepts: [
+                            { heading: 'OIL RIG (Redox)', text: 'Oxidation Is Loss of electrons; Reduction Is Gain of electrons.' },
+                            { heading: 'Aqueous Electrolysis Rules', text: 'At Cathode (−): H₂ is produced UNLESS the metal is less reactive than hydrogen (Cu, Ag, Au). At Anode (+): Halide forms halogen (Cl₂, Br₂, I₂); otherwise O₂ is formed from OH⁻.' },
+                            { heading: 'Strong vs Weak Acids', text: 'Strong acids (HCl, H₂SO₄, HNO₃) fully ionise in water. Every 1 unit drop in pH = 10× increase in H⁺ ion concentration.' }
+                        ],
+                        formulas: [
+                            { name: 'Neutralisation Ionic Equation', eq: 'H⁺(aq) + OH⁻(aq) → H₂O(l)', memorize: true }
+                        ],
+                        examTips: [
+                            'Check that your half-equations balance for BOTH atoms AND total electrical charge on each side.'
+                        ]
+                    }
+                ],
+                flashcards: [
+                    { id: 'c-fc-1', topic: 'Bonding', q: 'Why do simple covalent substances like CO₂ have low boiling points?', a: 'They have weak intermolecular forces between molecules, which require very little energy to overcome.' },
+                    { id: 'c-fc-2', topic: 'Quantitative', q: 'What is the formula linking Moles, Mass, and Mr?', a: 'Moles = Mass (g) ÷ Mr (Relative Formula Mass).' },
+                    { id: 'c-fc-3', topic: 'Chemical Changes', q: 'In aqueous NaCl electrolysis, what is produced at the cathode (−) and anode (+)?', a: 'Cathode (−): Hydrogen gas (Na is more reactive than H). Anode (+): Chlorine gas (halide ion present).' },
+                    { id: 'c-fc-4', topic: 'Atomic Structure', q: 'Why does reactivity increase down Group 1 (Alkali Metals)?', a: 'Atoms get larger with more shells/shielding, so the outer electron is further from the nucleus and lost more easily.' },
+                    { id: 'c-fc-5', topic: 'Chemical Changes', q: 'If a solution changes from pH 5 to pH 3, how does the H⁺ concentration change?', a: 'It increases by a factor of 100 (10 × 10, since each pH unit is a 10× change).' }
+                ],
+                quiz: [
+                    {
+                        id: 'c-q-1',
+                        type: 'numeric',
+                        question: 'Calculate the number of moles in 22 g of carbon dioxide (CO₂). (Relative atomic masses: C = 12, O = 16)',
+                        answer: 0.5,
+                        unit: 'mol',
+                        explanation: 'Mr of CO₂ = 12 + (2 × 16) = 44. Moles = Mass ÷ Mr = 22 ÷ 44 = 0.5 mol.'
+                    },
+                    {
+                        id: 'c-q-2',
+                        type: 'mcq',
+                        question: 'Why does solid sodium chloride (NaCl) NOT conduct electricity, whereas molten NaCl does?',
+                        options: [
+                            'In solid NaCl, ions are fixed in a giant lattice and cannot move',
+                            'Solid NaCl contains no charged particles',
+                            'Molten NaCl has delocalised electrons that carry charge',
+                            'Covalent bonds break when NaCl melts'
+                        ],
+                        answer: 0,
+                        explanation: 'Ionic compounds conduct electricity only when molten or dissolved in water because the ions are free to move and carry charge.'
+                    },
+                    {
+                        id: 'c-q-3',
+                        type: 'mcq',
+                        question: 'What is formed at the negative electrode (cathode) during the electrolysis of aqueous copper(II) sulfate?',
+                        options: ['Copper metal', 'Hydrogen gas', 'Oxygen gas', 'Sulfur dioxide'],
+                        answer: 0,
+                        explanation: 'Copper is less reactive than hydrogen, so Cu²⁺ ions are discharged at the cathode to form solid copper metal: Cu²⁺ + 2e⁻ → Cu.'
+                    },
+                    {
+                        id: 'c-q-4',
+                        type: 'numeric',
+                        question: 'An atom of chlorine has atomic number 17 and mass number 37. How many neutrons are in its nucleus?',
+                        answer: 20,
+                        unit: 'neutrons',
+                        explanation: 'Neutrons = Mass number − Atomic number = 37 − 17 = 20.'
+                    }
+                ]
+            },
+
+            physics: {
+                id: 'physics',
+                name: 'Physics',
+                spec: 'AQA 8463 / Edexcel 1PH0',
+                color: 'orange',
+                accentBg: 'bg-orange-600',
+                accentText: 'text-orange-600 dark:text-orange-400',
+                softBg: 'bg-orange-50 dark:bg-orange-950/40',
+                borderCol: 'border-orange-200 dark:border-orange-800/60',
+                icon: '⚡',
+                description: 'Energy stores & efficiency, circuits & national grid, particle model & specific heat capacity, forces & waves.',
+                topics: [
+                    {
+                        id: 'p-energy',
+                        title: 'Energy Stores & Efficiency',
+                        tier: 'Paper 1 Core',
+                        summary: 'Kinetic, gravitational potential, and elastic potential energy calculations, power, and reducing unwanted energy transfers.',
+                        keyConcepts: [
+                            { heading: 'Conservation of Energy', text: 'Energy cannot be created or destroyed, only transferred usefully, stored, or dissipated to the thermal store of the surroundings.' },
+                            { heading: 'Specific Heat Capacity (SHC)', text: 'The energy needed to raise the temperature of 1 kg of a substance by 1°C.' },
+                            { heading: 'Efficiency', text: 'Can be expressed as a decimal (0 to 1) or percentage (0% to 100%). Never exceeds 100%!' }
+                        ],
+                        formulas: [
+                            { name: 'Kinetic Energy', eq: 'Ek = ½ m v²', memorize: true },
+                            { name: 'Gravitational Potential Energy', eq: 'Ep = m g h', memorize: true },
+                            { name: 'Specific Heat Capacity', eq: 'ΔE = m c Δθ', memorize: false }
+                        ],
+                        examTips: [
+                            'In Ek = ½mv², remember to square ONLY the velocity v, not the whole ½mv product!'
+                        ]
+                    },
+                    {
+                        id: 'p-elec',
+                        title: 'Electricity & Mains Supply',
+                        tier: 'Paper 1 Core',
+                        summary: 'Series vs parallel circuits, I–V characteristics (filament lamp, diode), LDRs/thermistors, and UK mains electricity.',
+                        keyConcepts: [
+                            { heading: 'Series vs Parallel Rules', text: 'Series: Current is the same everywhere; V_total = V₁ + V₂; R_total = R₁ + R₂. Parallel: Voltage is the same across branches; I_total = I₁ + I₂.' },
+                            { heading: 'UK Mains & Three-Core Cable', text: 'UK mains is AC at 230 V and 50 Hz. Live wire (Brown, 230 V), Neutral (Blue, 0 V), Earth (Green/Yellow, 0 V safety).' },
+                            { heading: 'LDR & Thermistor', text: 'Resistance of an LDR decreases as light intensity increases. Resistance of a thermistor decreases as temperature increases.' }
+                        ],
+                        formulas: [
+                            { name: 'Charge Flow', eq: 'Q = I t', memorize: true },
+                            { name: 'Ohm’s Law / Potential Difference', eq: 'V = I R', memorize: true },
+                            { name: 'Electrical Power', eq: 'P = V I  |  P = I² R', memorize: true }
+                        ],
+                        examTips: [
+                            'Always convert time in minutes to seconds (× 60) before using Q = It or E = Pt.'
+                        ]
+                    },
+                    {
+                        id: 'p-particle',
+                        title: 'Particle Model of Matter',
+                        tier: 'Paper 1 Core',
+                        summary: 'Density practical, internal energy, specific latent heat of fusion/vaporisation, and gas pressure.',
+                        keyConcepts: [
+                            { heading: 'Internal Energy', text: 'Total kinetic energy and potential energy of all the particles in a system.' },
+                            { heading: 'Changes of State (Flat Graph Lines)', text: 'During melting or boiling, temperature stays constant because energy supplied increases internal potential energy to break intermolecular bonds, not kinetic energy.' },
+                            { heading: 'Specific Latent Heat', text: 'Energy needed to change the state of 1 kg of a substance with NO change in temperature.' }
+                        ],
+                        formulas: [
+                            { name: 'Density', eq: 'ρ = m / V', memorize: true },
+                            { name: 'Specific Latent Heat', eq: 'E = m L', memorize: false }
+                        ],
+                        examTips: [
+                            'Distinguish clearly: Specific HEAT capacity involves a temperature change (Δθ); Specific LATENT heat involves a state change at constant temperature.'
+                        ]
+                    },
+                    {
+                        id: 'p-forces',
+                        title: 'Forces, Motion & Waves',
+                        tier: 'Paper 2 Core',
+                        summary: 'Newton’s laws, stopping distances, momentum, transverse vs longitudinal waves, and the EM spectrum.',
+                        keyConcepts: [
+                            { heading: 'Newton’s Second Law', text: 'Resultant force = mass × acceleration (F = ma). Terminal velocity occurs when weight equals air resistance (resultant force = 0).' },
+                            { heading: 'Stopping Distance', text: 'Stopping distance = Thinking distance + Braking distance. Thinking depends on reaction time; braking depends on road conditions, tyres, and speed.' },
+                            { heading: 'Transverse vs Longitudinal Waves', text: 'Transverse (EM waves, water): oscillations perpendicular to energy transfer. Longitudinal (sound): oscillations parallel to energy transfer (compressions & rarefactions).' }
+                        ],
+                        formulas: [
+                            { name: 'Newton’s Second Law', eq: 'F = m a', memorize: true },
+                            { name: 'Wave Speed', eq: 'v = f λ', memorize: true },
+                            { name: 'Momentum (Higher)', eq: 'p = m v', memorize: true }
+                        ],
+                        examTips: [
+                            'Always convert kHz to Hz (× 1,000) and MHz to Hz (× 1,000,000) before using v = fλ.'
+                        ]
+                    }
+                ],
+                flashcards: [
+                    { id: 'p-fc-1', topic: 'Electricity', q: 'What are the voltage, frequency, and wire colours of UK mains electricity?', a: '230 V, 50 Hz AC. Live = Brown, Neutral = Blue, Earth = Green & Yellow stripes.' },
+                    { id: 'p-fc-2', topic: 'Energy', q: 'State the equation for Kinetic Energy.', a: 'Ek = ½ m v² (Joules = 0.5 × mass in kg × speed² in m/s).' },
+                    { id: 'p-fc-3', topic: 'Particle Model', q: 'Why does temperature remain constant while ice is melting?', a: 'Energy supplied increases the internal potential energy to overcome intermolecular forces rather than increasing particle kinetic energy.' },
+                    { id: 'p-fc-4', topic: 'Forces & Waves', q: 'State the wave speed equation with units.', a: 'v = f λ  (Wave speed in m/s = frequency in Hz × wavelength in m).' },
+                    { id: 'p-fc-5', topic: 'Electricity', q: 'How does the resistance of a thermistor change as temperature increases?', a: 'Its resistance decreases (used in thermostats and car temperature sensors).' }
+                ],
+                quiz: [
+                    {
+                        id: 'p-q-1',
+                        type: 'numeric',
+                        question: 'A 1,200 kg car travels at a speed of 10 m/s. Calculate its kinetic energy in kilojoules (kJ).',
+                        answer: 60,
+                        unit: 'kJ',
+                        explanation: 'Ek = ½ × m × v² = 0.5 × 1200 × 10² = 600 × 100 = 60,000 J. Divide by 1,000 to get 60 kJ.'
+                    },
+                    {
+                        id: 'p-q-2',
+                        type: 'numeric',
+                        question: 'A current of 2.5 A flows through a heater for 4 minutes. Calculate the total charge flow in coulombs (C).',
+                        answer: 600,
+                        unit: 'C',
+                        explanation: 'Convert 4 minutes to seconds: 4 × 60 = 240 s. Charge Q = I × t = 2.5 × 240 = 600 C.'
+                    },
+                    {
+                        id: 'p-q-3',
+                        type: 'mcq',
+                        question: 'Which statement correctly describes longitudinal waves such as sound waves?',
+                        options: [
+                            'Oscillations are parallel to the direction of energy transfer',
+                            'Oscillations are perpendicular to the direction of energy transfer',
+                            'They can travel through a vacuum at 3 × 10⁸ m/s',
+                            'They carry matter from the source to the detector'
+                        ],
+                        answer: 0,
+                        explanation: 'Longitudinal waves oscillate parallel to energy transfer, creating regions of compression and rarefaction, and require a medium to travel.'
+                    },
+                    {
+                        id: 'p-q-4',
+                        type: 'numeric',
+                        question: 'A radio wave has a frequency of 2 MHz (2,000,000 Hz) and travels at 300,000,000 m/s. Calculate its wavelength in metres (m).',
+                        answer: 150,
+                        unit: 'm',
+                        explanation: 'Using v = fλ → λ = v ÷ f = 300,000,000 ÷ 2,000,000 = 150 m.'
+                    }
+                ]
+            }
+        };
+
+        // Reference Sheet Data
+        const EQUATIONS_REF = [
+            { subject: 'Physics', name: 'Kinetic Energy', eq: 'Ek = ½ m v²', status: 'Memorise' },
+            { subject: 'Physics', name: 'Gravitational Potential Energy', eq: 'Ep = m g h', status: 'Memorise' },
+            { subject: 'Physics', name: 'Power (Energy / Time)', eq: 'P = E / t  =  W / t', status: 'Memorise' },
+            { subject: 'Physics', name: 'Charge Flow', eq: 'Q = I t', status: 'Memorise' },
+            { subject: 'Physics', name: 'Potential Difference', eq: 'V = I R', status: 'Memorise' },
+            { subject: 'Physics', name: 'Electrical Power', eq: 'P = V I  =  I² R', status: 'Memorise' },
+            { subject: 'Physics', name: 'Density', eq: 'ρ = m / V', status: 'Memorise' },
+            { subject: 'Physics', name: 'Wave Speed', eq: 'v = f λ', status: 'Memorise' },
+            { subject: 'Physics', name: 'Specific Heat Capacity', eq: 'ΔE = m c Δθ', status: 'Given on Sheet' },
+            { subject: 'Physics', name: 'Specific Latent Heat', eq: 'E = m L', status: 'Given on Sheet' },
+            { subject: 'Physics', name: 'Elastic Potential Energy', eq: 'Ee = ½ k e²', status: 'Given on Sheet' },
+            { subject: 'Maths', name: 'Quadratic Formula', eq: 'x = (−b ± √(b² − 4ac)) / 2a', status: 'Memorise' },
+            { subject: 'Maths', name: 'Pythagoras Theorem', eq: 'a² + b² = c²', status: 'Memorise' },
+            { subject: 'Maths', name: 'Sine Rule (Higher)', eq: 'a / sin A = b / sin B = c / sin C', status: 'Given on Sheet' },
+            { subject: 'Maths', name: 'Cosine Rule (Higher)', eq: 'a² = b² + c² − 2bc cos A', status: 'Given on Sheet' },
+            { subject: 'Chemistry', name: 'Moles from Mass', eq: 'n = m / Mr', status: 'Memorise' },
+            { subject: 'Biology', name: 'Magnification', eq: 'M = I / A', status: 'Memorise' }
+        ];
+
+        const PERIODIC_ELEMENTS = [
+            { z: 1, sym: 'H', name: 'Hydrogen', ar: 1, group: 'Non-metal', config: '1' },
+            { z: 2, sym: 'He', name: 'Helium', ar: 4, group: 'Group 0', config: '2' },
+            { z: 3, sym: 'Li', name: 'Lithium', ar: 7, group: 'Group 1', config: '2,1' },
+            { z: 6, sym: 'C', name: 'Carbon', ar: 12, group: 'Group 4', config: '2,4' },
+            { z: 7, sym: 'N', name: 'Nitrogen', ar: 14, group: 'Group 5', config: '2,5' },
+            { z: 8, sym: 'O', name: 'Oxygen', ar: 16, group: 'Group 6', config: '2,6' },
+            { z: 9, sym: 'F', name: 'Fluorine', ar: 19, group: 'Group 7', config: '2,7' },
+            { z: 10, sym: 'Ne', name: 'Neon', ar: 20, group: 'Group 0', config: '2,8' },
+            { z: 11, sym: 'Na', name: 'Sodium', ar: 23, group: 'Group 1', config: '2,8,1' },
+            { z: 12, sym: 'Mg', name: 'Magnesium', ar: 24, group: 'Group 2', config: '2,8,2' },
+            { z: 13, sym: 'Al', name: 'Aluminium', ar: 27, group: 'Group 3', config: '2,8,3' },
+            { z: 16, sym: 'S', name: 'Sulfur', ar: 32, group: 'Group 6', config: '2,8,6' },
+            { z: 17, sym: 'Cl', name: 'Chlorine', ar: 35.5, group: 'Group 7', config: '2,8,7' },
+            { z: 19, sym: 'K', name: 'Potassium', ar: 39, group: 'Group 1', config: '2,8,8,1' },
+            { z: 20, sym: 'Ca', name: 'Calcium', ar: 40, group: 'Group 2', config: '2,8,8,2' },
+            { z: 26, sym: 'Fe', name: 'Iron', ar: 56, group: 'Transition', config: 'Transition' },
+            { z: 29, sym: 'Cu', name: 'Copper', ar: 63.5, group: 'Transition', config: 'Transition' },
+            { z: 35, sym: 'Br', name: 'Bromine', ar: 80, group: 'Group 7', config: '2,8,18,7' }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE & LOCALSTORAGE
+        // ==========================================
+        const STORAGE_KEY = 'stemforge_gcse_state_v1';
+
+        let appState = {
+            currentView: 'dashboard', // 'dashboard' | 'maths' | 'biology' | 'chemistry' | 'physics'
+            subjectTab: 'notes',      // 'notes' | 'flashcards' | 'quiz'
+            selectedTopicIndex: 0,
+            completedTopics: {},      // { 'm-algebra': true, ... }
+            flashcardStatus: {},      // { 'm-fc-1': 'mastered' | 'review', ... }
+            quizScores: {},           // { 'maths': { score: 3, total: 4 }, ... }
+            streak: 1,
+            lastVisit: new Date().toDateString(),
+            darkMode: false
+        };
+
+        // Session-only runtime state for interactive widgets
+        let flashcardRuntime = { index: 0, flipped: false };
+        let quizRuntime = { currentQ: 0, answers: {}, submitted: false };
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    appState = { ...appState, ...parsed };
+                }
+                // Update daily study streak
+                const today = new Date().toDateString();
+                if (appState.lastVisit !== today) {
+                    const yesterday = new Date(Date.now() - 86400000).toDateString();
+                    appState.streak = (appState.lastVisit === yesterday) ? (appState.streak + 1) : 1;
+                    appState.lastVisit = today;
+                    saveState();
+                }
+                // Apply dark mode
+                if (appState.darkMode) {
+                    document.documentElement.classList.add('dark');
+                }
+            } catch (e) {
+                console.warn('Could not load saved progress:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateSidebarStats();
+            } catch (e) {
+                console.warn('Could not save progress:', e);
+            }
+        }
+
+        // ==========================================
+        // 3. NAVIGATION & UI HELPERS
+        // ==========================================
+        function navigateTo(view, tab = 'notes') {
+            appState.currentView = view;
+            appState.subjectTab = tab;
+            appState.selectedTopicIndex = 0;
+            flashcardRuntime = { index: 0, flipped: false };
+            quizRuntime = { currentQ: 0, answers: {}, submitted: false };
+            saveState();
+            closeMobileMenu();
+            renderSidebar();
+            renderMainView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function switchSubjectTab(tab) {
+            appState.subjectTab = tab;
+            if (tab === 'flashcards') {
+                flashcardRuntime = { index: 0, flipped: false };
+            } else if (tab === 'quiz') {
+                quizRuntime = { currentQ: 0, answers: {}, submitted: false };
+            }
+            saveState();
+            renderMainView();
+        }
+
+        function selectTopic(idx) {
+            appState.selectedTopicIndex = idx;
+            renderMainView();
+        }
+
+        function toggleTopicComplete(topicId) {
+            if (appState.completedTopics[topicId]) {
+                delete appState.completedTopics[topicId];
+                showToast('Topic marked as incomplete', 'info');
+            } else {
+                appState.completedTopics[topicId] = true;
+                showToast('Topic completed! Progress saved.', 'success');
+            }
+            saveState();
+            renderSidebar();
+            renderMainView();
+        }
+
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            document.documentElement.classList.toggle('dark', appState.darkMode);
+            saveState();
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const colors = type === 'success'
+                ? 'bg-emerald-600 text-white'
+                : type === 'warning'
+                ? 'bg-amber-600 text-white'
+                : 'bg-slate-800 text-white dark:bg-slate-700';
+            toast.className = `${colors} px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Mobile Drawer Controls
+        document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.remove('hidden');
+        });
+
+        function closeMobileMenu() {
+            document.getElementById('sidebar').classList.add('-translate-x-full');
+            document.getElementById('sidebarBackdrop').classList.add('hidden');
+        }
+
+        // Reset Confirmation Modal
+        function confirmResetProgress() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeResetProgress() {
+            appState.completedTopics = {};
+            appState.flashcardStatus = {};
+            appState.quizScores = {};
+            saveState();
+            closeConfirmModal();
+            renderSidebar();
+            renderMainView();
+            showToast('All revision progress has been reset.', 'info');
+        }
+
+        // ==========================================
+        // 4. PROGRESS CALCULATION & SIDEBAR RENDERING
+        // ==========================================
+        function getSubjectProgress(subjKey) {
+            const subj = CURRICULUM[subjKey];
+            const totalTopics = subj.topics.length;
+            const completedCount = subj.topics.filter(t => appState.completedTopics[t.id]).length;
+            const pct = Math.round((completedCount / totalTopics) * 100);
+            return { completedCount, totalTopics, pct };
+        }
+
+        function getOverallStats() {
+            let totalTopics = 0, completedTopics = 0;
+            let totalCards = 0, masteredCards = 0;
+            Object.keys(CURRICULUM).forEach(k => {
+                const s = CURRICULUM[k];
+                totalTopics += s.topics.length;
+                completedTopics += s.topics.filter(t => appState.completedTopics[t.id]).length;
+                totalCards += s.flashcards.length;
+                masteredCards += s.flashcards.filter(f => appState.flashcardStatus[f.id] === 'mastered').length;
+            });
+            const overallPct = Math.round(((completedTopics + masteredCards) / (totalTopics + totalCards)) * 100);
+            return { totalTopics, completedTopics, totalCards, masteredCards, overallPct };
+        }
+
+        function updateSidebarStats() {
+            const stats = getOverallStats();
+            const streakEl = document.getElementById('sidebarStreak');
+            const masteryEl = document.getElementById('sidebarMastery');
+            if (streakEl) streakEl.textContent = appState.streak;
+            if (masteryEl) masteryEl.textContent = `${stats.overallPct}% Mastery`;
+        }
+
+        function renderSidebar() {
+            // Highlight Dashboard button
+            const dashBtn = document.getElementById('nav-dashboard');
+            if (appState.currentView === 'dashboard') {
+                dashBtn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm';
+            } else {
+                dashBtn.className = 'nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800';
+            }
+
+            // Render Subject Items
+            const list = document.getElementById('subjectNavList');
+            list.innerHTML = Object.values(CURRICULUM).map(subj => {
+                const isActive = appState.currentView === subj.id;
+                const prog = getSubjectProgress(subj.id);
+                const activeClasses = isActive
+                    ? `${subj.softBg} ${subj.accentText} border ${subj.borderCol} shadow-xs`
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent';
+                return `
+                    <button onclick="navigateTo('${subj.id}')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${activeClasses}">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-base">${subj.icon}</span>
+                            <span>${subj.name}</span>
+                        </span>
+                        <span class="text-xs font-mono px-2 py-0.5 rounded-full bg-white/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700">
+                            ${prog.completedCount}/${prog.totalTopics}
+                        </span>
+                    </button>
+                `;
+            }).join('');
+
+            updateSidebarStats();
+        }
+
+        // ==========================================
+        // 5. MAIN VIEW ROUTER (DASHBOARD VS SUBJECT)
+        // ==========================================
+        function renderMainView() {
+            const container = document.getElementById('mainContent');
+            if (appState.currentView === 'dashboard') {
+                renderDashboard(container);
+            } else {
+                renderSubjectWorkspace(container, CURRICULUM[appState.currentView]);
+            }
+        }
+
+        // --- A. OVERVIEW DASHBOARD ---
+        function renderDashboard(container) {
+            const stats = getOverallStats();
+            const quizCount = Object.keys(appState.quizScores).length;
+
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-8">
+                    <!-- Welcome Hero Banner -->
+                    <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-violet-700 p-6 sm:p-8 text-white shadow-xl">
+                        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                            <div class="space-y-2 max-w-xl">
+                                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 backdrop-blur-xs text-xs font-semibold">
+                                    <span>🎯 Target Grade 9–1 Revision Hub</span>
+                                </div>
+                                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Ready for your next GCSE STEM sprint?</h1>
+                                <p class="text-sm sm:text-base text-blue-100">Aligned with AQA & Edexcel specifications. Master high-yield notes, drill active-recall flashcards, and test yourself with exam-style questions.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-3">
+                                <button onclick="navigateTo('maths')" class="px-5 py-3 rounded-xl bg-white text-indigo-700 font-bold text-sm shadow-md hover:bg-blue-50 transition-colors">
+                                    Start Revising →
+                                </button>
+                                <button onclick="openRefDrawer('equations')" class="px-4 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm backdrop-blur-xs transition-colors">
+                                    Formula Sheet
+                                </button>
+                            </div>
+                        </div>
+                        <div class="absolute -right-12 -bottom-12 w-56 h-56 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+                    </div>
+
+                    <!-- Key Progress Metrics Grid -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Topics Completed</p>
+                            <div class="mt-2 flex items-baseline justify-between">
+                                <span class="text-2xl sm:text-3xl font-extrabold">${stats.completedTopics}<span class="text-base font-medium text-slate-400">/${stats.totalTopics}</span></span>
+                                <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full">${Math.round((stats.completedTopics/stats.totalTopics)*100)}%</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Cards Mastered</p>
+                            <div class="mt-2 flex items-baseline justify-between">
+                                <span class="text-2xl sm:text-3xl font-extrabold">${stats.masteredCards}<span class="text-base font-medium text-slate-400">/${stats.totalCards}</span></span>
+                                <span class="text-xs font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full">Active Recall</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Quizzes Taken</p>
+                            <div class="mt-2 flex items-baseline justify-between">
+                                <span class="text-2xl sm:text-3xl font-extrabold">${quizCount}<span class="text-base font-medium text-slate-400">/4</span></span>
+                                <span class="text-xs font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/60 px-2 py-0.5 rounded-full">Exam Practice</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs">
+                            <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Study Streak</p>
+                            <div class="mt-2 flex items-baseline justify-between">
+                                <span class="text-2xl sm:text-3xl font-extrabold">${appState.streak} <span class="text-base font-medium text-slate-400">Day${appState.streak > 1 ? 's' : ''}</span></span>
+                                <span class="text-lg">🔥</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subject Cards Grid -->
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg sm:text-xl font-bold">Choose a GCSE Subject</h2>
+                            <span class="text-xs text-slate-500 dark:text-slate-400">Progress saves automatically</span>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            ${Object.values(CURRICULUM).map(subj => {
+                                const prog = getSubjectProgress(subj.id);
+                                const qScore = appState.quizScores[subj.id];
+                                const cardMastered = subj.flashcards.filter(f => appState.flashcardStatus[f.id] === 'mastered').length;
+                                return `
+                                    <div class="group bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between">
+                                        <div>
+                                            <div class="flex items-start justify-between gap-4 mb-3">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-12 h-12 rounded-2xl ${subj.softBg} ${subj.accentText} border ${subj.borderCol} flex items-center justify-center text-2xl font-bold">
+                                                        ${subj.icon}
+                                                    </div>
+                                                    <div>
+                                                        <h3 class="text-lg font-bold group-hover:${subj.accentText} transition-colors">${subj.name}</h3>
+                                                        <p class="text-xs font-mono text-slate-500 dark:text-slate-400">${subj.spec}</p>
+                                                    </div>
+                                                </div>
+                                                <span class="text-xs font-bold px-2.5 py-1 rounded-full ${subj.softBg} ${subj.accentText}">
+                                                    ${prog.pct}% Complete
+                                                </span>
+                                            </div>
+                                            <p class="text-sm text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">${subj.description}</p>
+                                            
+                                            <!-- Progress Bar -->
+                                            <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-4">
+                                                <div class="h-full ${subj.accentBg} rounded-full transition-all duration-500" style="width: ${prog.pct}%"></div>
+                                            </div>
+
+                                            <!-- Mini Stats Row -->
+                                            <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 dark:text-slate-400 mb-5">
+                                                <span class="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">📚 ${prog.completedCount}/${prog.totalTopics} Topics</span>
+                                                <span class="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">🗂️ ${cardMastered}/${subj.flashcards.length} Cards</span>
+                                                <span class="bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg">📝 Quiz: ${qScore ? `${qScore.score}/${qScore.total}` : 'Not attempted'}</span>
+                                            </div>
+                                        </div>
+
+                                        <!-- Quick Launch Buttons -->
+                                        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+                                            <button onclick="navigateTo('${subj.id}', 'notes')" class="py-2 px-3 rounded-xl text-xs font-semibold ${subj.softBg} ${subj.accentText} hover:opacity-85 transition-opacity">
+                                                Notes
+                                            </button>
+                                            <button onclick="navigateTo('${subj.id}', 'flashcards')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                                                Flashcards
+                                            </button>
+                                            <button onclick="navigateTo('${subj.id}', 'quiz')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+                                                Practice Quiz
+                                            </button>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+
+                    <!-- Exam Technique Tip Banner -->
+                    <div class="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <span class="text-2xl">💡</span>
+                            <div>
+                                <h4 class="font-bold text-sm text-amber-900 dark:text-amber-200">GCSE Command Word Strategy</h4>
+                                <p class="text-xs sm:text-sm text-amber-800/90 dark:text-amber-300/80 mt-0.5">
+                                    <strong>"Describe"</strong> means say what you see (trends/data). <strong>"Explain"</strong> means give scientific reasons using <em>"because..."</em>. <strong>"Evaluate"</strong> requires pros, cons, and a justified conclusion.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- B. SUBJECT WORKSPACE (NOTES, FLASHCARDS, QUIZ) ---
+        function renderSubjectWorkspace(container, subj) {
+            const prog = getSubjectProgress(subj.id);
+
+            container.innerHTML = `
+                <div class="max-w-5xl mx-auto space-y-6">
+                    <!-- Subject Header & Mode Switcher -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100 dark:border-slate-800">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl ${subj.softBg} ${subj.accentText} border ${subj.borderCol} flex items-center justify-center text-2xl font-bold">
+                                    ${subj.icon}
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h1 class="text-xl sm:text-2xl font-extrabold">${subj.name}</h1>
+                                        <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${subj.spec}</span>
+                                    </div>
+                                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">${subj.description}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-3 self-start md:self-center">
+                                <div class="text-right">
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">Topic Mastery</p>
+                                    <p class="text-sm font-extrabold ${subj.accentText}">${prog.completedCount}/${prog.totalTopics} (${prog.pct}%)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Study Mode Tabs -->
+                        <div class="flex flex-wrap gap-2 pt-4">
+                            <button onclick="switchSubjectTab('notes')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${appState.subjectTab === 'notes' ? `${subj.accentBg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                                <span>📖</span> Revision Notes & Formulas
+                            </button>
+                            <button onclick="switchSubjectTab('flashcards')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${appState.subjectTab === 'flashcards' ? `${subj.accentBg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                                <span>🗂️</span> Interactive Flashcards (${subj.flashcards.length})
+                            </button>
+                            <button onclick="switchSubjectTab('quiz')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${appState.subjectTab === 'quiz' ? `${subj.accentBg} text-white shadow-sm` : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                                <span>✍️</span> Practice Quiz (${subj.quiz.length} Qs)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Mode Content -->
+                    <div id="subjectTabBody"></div>
+                </div>
+            `;
+
+            const tabBody = document.getElementById('subjectTabBody');
+            if (appState.subjectTab === 'notes') {
+                renderNotesMode(tabBody, subj);
+            } else if (appState.subjectTab === 'flashcards') {
+                renderFlashcardsMode(tabBody, subj);
+            } else if (appState.subjectTab === 'quiz') {
+                renderQuizMode(tabBody, subj);
+            }
+        }
+
+        // --- MODE 1: CONCISE REVISION NOTES & FORMULA SHEET ---
+        function renderNotesMode(container, subj) {
+            const topic = subj.topics[appState.selectedTopicIndex] || subj.topics[0];
+            const isCompleted = !!appState.completedTopics[topic.id];
+
+            container.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Left Topic Selector Pills -->
+                    <div class="lg:col-span-4 space-y-2">
+                        <p class="text-xs font-bold uppercase tracking-wider text-slate-400 px-1 mb-2">Specification Topics</p>
+                        ${subj.topics.map((t, idx) => {
+                            const selected = idx === appState.selectedTopicIndex;
+                            const done = !!appState.completedTopics[t.id];
+                            return `
+                                <button onclick="selectTopic(${idx})" class="w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-3 ${selected ? `bg-white dark:bg-slate-900 ${subj.borderCol} ring-2 ring-indigo-500/20 shadow-xs` : 'bg-white/60 dark:bg-slate-900/50 border-slate-200 dark:border-slate-800 hover:bg-white dark:hover:bg-slate-900'}">
+                                    <div>
+                                        <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">${t.tier}</span>
+                                        <p class="font-bold text-sm ${selected ? subj.accentText : 'text-slate-800 dark:text-slate-200'}">${t.title}</p>
+                                    </div>
+                                    <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs shrink-0 ${done ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold' : 'bg-slate-100 dark:bg-slate-800 text-slate-400'}">
+                                        ${done ? '✓' : idx + 1}
+                                    </span>
+                                </button>
+                            `;
+                        }).join('')}
+                    </div>
+
+                    <!-- Right Topic Detailed Sheet -->
+                    <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-7 shadow-xs space-y-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+                            <div>
+                                <span class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${subj.softBg} ${subj.accentText} mb-1.5">${topic.tier}</span>
+                                <h2 class="text-xl sm:text-2xl font-extrabold">${topic.title}</h2>
+                            </div>
+                            <button onclick="toggleTopicComplete('${topic.id}')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all self-start ${isCompleted ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'}">
+                                <span>${isCompleted ? '✓ Completed' : 'Mark Topic Complete'}</span>
+                            </button>
+                        </div>
+
+                        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">${topic.summary}</p>
+
+                        <!-- High-Yield Key Concepts -->
+                        <div class="space-y-3">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">High-Yield Key Concepts</h3>
+                            <div class="grid gap-3">
+                                ${topic.keyConcepts.map(c => `
+                                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70">
+                                        <h4 class="font-bold text-sm text-slate-900 dark:text-white mb-1">${c.heading}</h4>
+                                        <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${c.text}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Key Equations / Formulas -->
+                        <div class="space-y-3">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Key Equations & Quantitative Rules</h3>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                ${topic.formulas.map(f => `
+                                    <div class="p-4 rounded-xl ${subj.softBg} border ${subj.borderCol} flex flex-col justify-between">
+                                        <div class="flex items-center justify-between gap-2 mb-2">
+                                            <span class="text-xs font-bold ${subj.accentText}">${f.name}</span>
+                                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${f.memorize ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}">
+                                                ${f.memorize ? 'Memorise' : 'Given in Exam'}
+                                            </span>
+                                        </div>
+                                        <p class="font-mono text-sm sm:text-base font-bold text-slate-900 dark:text-white">${f.eq}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Examiner Pitfalls & Tips -->
+                        <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                                <span>⚠️</span> Examiner Tips & Common Pitfalls
+                            </h3>
+                            <ul class="space-y-1.5 text-sm text-amber-900/90 dark:text-amber-200/90 list-disc list-inside">
+                                ${topic.examTips.map(tip => `<li>${tip}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- MODE 2: INTERACTIVE FLASHCARDS ---
+        function renderFlashcardsMode(container, subj) {
+            const cards = subj.flashcards;
+            const currentIdx = flashcardRuntime.index % cards.length;
+            const card = cards[currentIdx];
+            const status = appState.flashcardStatus[card.id]; // 'mastered' | 'review' | undefined
+            const masteredCount = cards.filter(c => appState.flashcardStatus[c.id] === 'mastered').length;
+
+            container.innerHTML = `
+                <div class="max-w-2xl mx-auto space-y-6">
+                    <!-- Deck Progress Header -->
+                    <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5">
+                        <span class="text-sm font-bold">Card ${currentIdx + 1} of ${cards.length}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">✓ ${masteredCount}/${cards.length} Mastered</span>
+                            <div class="w-24 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                <div class="h-full bg-emerald-500 transition-all" style="width: ${(masteredCount/cards.length)*100}%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 3D Flip Card -->
+                    <div onclick="flipFlashcard()" class="perspective-1000 cursor-pointer select-none h-72 sm:h-80 w-full">
+                        <div id="flashcardInner" class="relative w-full h-full transition-transform duration-500 transform-style-3d ${flashcardRuntime.flipped ? 'rotate-y-180' : ''}">
+                            <!-- Front Side -->
+                            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 border-2 ${subj.borderCol} rounded-3xl p-6 sm:p-8 shadow-md flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${subj.softBg} ${subj.accentText}">${card.topic}</span>
+                                    ${status ? `<span class="text-xs font-bold px-2.5 py-0.5 rounded-full ${status === 'mastered' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}">${status === 'mastered' ? 'Got It ✓' : 'Review Again'}</span>` : ''}
+                                </div>
+                                <div class="text-center px-2">
+                                    <p class="text-lg sm:text-2xl font-bold text-slate-900 dark:text-white leading-snug">${card.q}</p>
+                                </div>
+                                <p class="text-center text-xs font-medium text-slate-400">Click card to flip & reveal answer ↻</p>
+                            </div>
+
+                            <!-- Back Side -->
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-950 text-white border-2 border-indigo-500/40 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col justify-between">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-indigo-300">Model Answer</span>
+                                    <span class="text-xs text-slate-400">${card.topic}</span>
+                                </div>
+                                <div class="text-center px-2">
+                                    <p class="text-base sm:text-xl font-semibold leading-relaxed text-emerald-300">${card.a}</p>
+                                </div>
+                                <p class="text-center text-xs text-slate-400">Rate your confidence below</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Confidence Tagging & Navigation Controls -->
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+                        <div class="flex items-center gap-2 w-full sm:w-auto">
+                            <button onclick="prevFlashcard(${cards.length})" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold">
+                                ← Prev
+                            </button>
+                            <button onclick="nextFlashcard(${cards.length})" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-semibold">
+                                Next →
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                            <button onclick="rateFlashcard('${card.id}', 'review', ${cards.length})" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950/80 dark:hover:bg-amber-900 dark:text-amber-300 text-sm font-bold transition-colors">
+                                ↻ Review Again
+                            </button>
+                            <button onclick="rateFlashcard('${card.id}', 'mastered', ${cards.length})" class="flex-1 sm:flex-initial px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow-sm transition-colors">
+                                ✓ Got It!
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function flipFlashcard() {
+            flashcardRuntime.flipped = !flashcardRuntime.flipped;
+            const inner = document.getElementById('flashcardInner');
+            if (inner) {
+                inner.classList.toggle('rotate-y-180', flashcardRuntime.flipped);
+            }
+        }
+
+        function prevFlashcard(total) {
+            flashcardRuntime.index = (flashcardRuntime.index - 1 + total) % total;
+            flashcardRuntime.flipped = false;
+            renderMainView();
+        }
+
+        function nextFlashcard(total) {
+            flashcardRuntime.index = (flashcardRuntime.index + 1) % total;
+            flashcardRuntime.flipped = false;
+            renderMainView();
+        }
+
+        function rateFlashcard(cardId, rating, total) {
+            appState.flashcardStatus[cardId] = rating;
+            saveState();
+            showToast(rating === 'mastered' ? 'Marked as Mastered!' : 'Tagged for Review Again', rating === 'mastered' ? 'success' : 'warning');
+            nextFlashcard(total);
+        }
+
+        // --- MODE 3: PRACTICE QUIZ ENGINE ---
+        function renderQuizMode(container, subj) {
+            const questions = subj.quiz;
+
+            if (quizRuntime.submitted) {
+                let correctCount = 0;
+                questions.forEach((q, i) => {
+                    if (isAnswerCorrect(q, quizRuntime.answers[i])) correctCount++;
+                });
+                const pct = Math.round((correctCount / questions.length) * 100);
+                const grade = pct >= 90 ? 'Grade 9' : pct >= 75 ? 'Grade 7–8' : pct >= 50 ? 'Grade 5–6' : 'Grade 4';
+
+                container.innerHTML = `
+                    <div class="max-w-3xl mx-auto space-y-6">
+                        <!-- Results Summary Card -->
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 text-center shadow-sm space-y-4">
+                            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider ${subj.softBg} ${subj.accentText}">${subj.name} Exam Practice Results</span>
+                            <h2 class="text-3xl sm:text-4xl font-extrabold">${correctCount} / ${questions.length} <span class="text-lg font-semibold text-slate-400">(${pct}%)</span></h2>
+                            <p class="text-sm font-bold text-indigo-600 dark:text-indigo-400">Estimated Performance: ${grade}</p>
+                            <div class="pt-2">
+                                <button onclick="retakeQuiz()" class="px-6 py-2.5 rounded-xl ${subj.accentBg} text-white font-bold text-sm shadow-sm hover:opacity-90">
+                                    ↻ Retake Practice Quiz
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Worked Solutions Breakdown -->
+                        <div class="space-y-4">
+                            <h3 class="text-base font-bold px-1">Step-by-Step Worked Solutions</h3>
+                            ${questions.map((q, idx) => {
+                                const userAns = quizRuntime.answers[idx];
+                                const correct = isAnswerCorrect(q, userAns);
+                                const userDisplay = q.type === 'mcq'
+                                    ? (userAns !== undefined ? q.options[userAns] : 'No answer selected')
+                                    : (userAns !== undefined && userAns !== '' ? `${userAns} ${q.unit || ''}` : 'No answer entered');
+                                const correctDisplay = q.type === 'mcq'
+                                    ? q.options[q.answer]
+                                    : `${q.answer} ${q.unit || ''}`;
+
+                                return `
+                                    <div class="bg-white dark:bg-slate-900 border ${correct ? 'border-emerald-300 dark:border-emerald-800' : 'border-rose-300 dark:border-rose-800'} rounded-2xl p-5 space-y-3">
+                                        <div class="flex items-start justify-between gap-3">
+                                            <p class="font-bold text-sm sm:text-base">Q${idx + 1}. ${q.question}</p>
+                                            <span class="shrink-0 text-xs font-bold px-2.5 py-1 rounded-full ${correct ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'}">
+                                                ${correct ? '✓ 1/1 Mark' : '✗ 0/1 Mark'}
+                                            </span>
+                                        </div>
+                                        <div class="text-xs sm:text-sm space-y-1">
+                                            <p><span class="text-slate-500">Your Answer:</span> <strong class="${correct ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${userDisplay}</strong></p>
+                                            ${!correct ? `<p><span class="text-slate-500">Correct Answer:</span> <strong class="text-emerald-600 dark:text-emerald-400">${correctDisplay}</strong></p>` : ''}
+                                        </div>
+                                        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                                            <strong>Worked Solution:</strong> ${q.explanation}
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Active Quiz Interface (All questions rendered cleanly for smooth exam flow)
+            container.innerHTML = `
+                <div class="max-w-3xl mx-auto space-y-5">
+                    <div class="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl px-5 py-3.5">
+                        <span class="text-sm font-bold">${subj.name} Mini-Mock (${questions.length} Marks)</span>
+                        <span class="text-xs text-slate-500 dark:text-slate-400">Show working on paper before submitting</span>
+                    </div>
+
+                    ${questions.map((q, idx) => `
+                        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-xs space-y-4">
+                            <div class="flex items-start justify-between gap-4">
+                                <h3 class="font-bold text-sm sm:text-base leading-snug">
+                                    <span class="inline-block mr-2 px-2 py-0.5 rounded-md text-xs ${subj.softBg} ${subj.accentText}">Q${idx + 1}</span>
+                                    ${q.question}
+                                </h3>
+                                <span class="text-xs font-mono text-slate-400 shrink-0">[1 mark]</span>
+                            </div>
+
+                            ${q.type === 'mcq' ? `
+                                <div class="grid gap-2.5">
+                                    ${q.options.map((opt, optIdx) => {
+                                        const isPicked = quizRuntime.answers[idx] === optIdx;
+                                        return `
+                                            <button onclick="selectQuizOption(${idx}, ${optIdx})" class="w-full text-left p-3.5 rounded-xl border text-sm font-medium transition-all flex items-center gap-3 ${isPicked ? `${subj.softBg} ${subj.borderCol} ${subj.accentText} font-semibold` : 'border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60'}">
+                                                <span class="w-6 h-6 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 ${isPicked ? `${subj.accentBg} text-white border-transparent` : 'border-slate-300 dark:border-slate-600'}">
+                                                    ${String.fromCharCode(65 + optIdx)}
+                                                </span>
+                                                <span>${opt}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            ` : `
+                                <div class="flex items-center gap-3 max-w-xs">
+                                    <input type="number" step="any" value="${quizRuntime.answers[idx] !== undefined ? quizRuntime.answers[idx] : ''}" oninput="setQuizNumeric(${idx}, this.value)" placeholder="Enter numerical value..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono text-sm">
+                                    <span class="font-mono text-sm font-bold text-slate-500">${q.unit || ''}</span>
+                                </div>
+                            `}
+                        </div>
+                    `).join('')}
+
+                    <div class="flex justify-end pt-2">
+                        <button onclick="submitQuiz('${subj.id}')" class="px-6 py-3 rounded-xl ${subj.accentBg} text-white font-bold text-sm shadow-md hover:opacity-95 transition-opacity">
+                            Submit & Check Worked Solutions →
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function selectQuizOption(qIdx, optIdx) {
+            quizRuntime.answers[qIdx] = optIdx;
+            renderMainView();
+        }
+
+        function setQuizNumeric(qIdx, val) {
+            quizRuntime.answers[qIdx] = val;
+        }
+
+        function isAnswerCorrect(q, userVal) {
+            if (userVal === undefined || userVal === '') return false;
+            if (q.type === 'mcq') return Number(userVal) === q.answer;
+            return Math.abs(parseFloat(userVal) - q.answer) < 0.01;
+        }
+
+        function submitQuiz(subjId) {
+            const questions = CURRICULUM[subjId].quiz;
+            let score = 0;
+            questions.forEach((q, i) => {
+                if (isAnswerCorrect(q, quizRuntime.answers[i])) score++;
+            });
+            appState.quizScores[subjId] = { score, total: questions.length };
+            quizRuntime.submitted = true;
+            saveState();
+            showToast(`Quiz graded: ${score}/${questions.length}!`, 'success');
+            renderMainView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function retakeQuiz() {
+            quizRuntime = { currentQ: 0, answers: {}, submitted: false };
+            renderMainView();
+        }
+
+        // ==========================================
+        // 6. QUICK REFERENCE DRAWER (EQUATIONS, PERIODIC TABLE, CONVERTER)
+        // ==========================================
+        let currentRefTab = 'equations';
+
+        function openRefDrawer(tab = 'equations') {
+            currentRefTab = tab;
+            document.getElementById('refDrawerModal').classList.remove('hidden');
+            renderRefDrawerContent();
+        }
+
+        function closeRefDrawer() {
+            document.getElementById('refDrawerModal').classList.add('hidden');
+        }
+
+        function switchRefTab(tab) {
+            currentRefTab = tab;
+            renderRefDrawerContent();
+        }
+
+        function renderRefDrawerContent() {
+            // Highlight active tab
+            ['equations', 'periodic', 'converter'].forEach(t => {
+                const el = document.getElementById(`refTab-${t}`);
+                if (t === currentRefTab) {
+                    el.className = 'ref-tab px-4 py-2.5 text-sm font-bold border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-400 whitespace-nowrap';
+                } else {
+                    el.className = 'ref-tab px-4 py-2.5 text-sm font-medium border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 whitespace-nowrap';
+                }
+            });
+
+            const body = document.getElementById('refDrawerBody');
+
+            if (currentRefTab === 'equations') {
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-3 rounded-xl">
+                            <span>Distinguishes equations you <strong>must memorise</strong> vs equations provided on the insert.</span>
+                        </div>
+                        <div class="space-y-2.5">
+                            ${EQUATIONS_REF.map(item => `
+                                <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+                                    <div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">${item.subject}</span>
+                                            <span class="text-xs font-bold text-slate-700 dark:text-slate-200">${item.name}</span>
+                                        </div>
+                                        <p class="font-mono text-sm font-bold text-indigo-600 dark:text-indigo-400 mt-1">${item.eq}</p>
+                                    </div>
+                                    <span class="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded-full ${item.status === 'Memorise' ? 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}">
+                                        ${item.status}
+                                    </span>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else if (currentRefTab === 'periodic') {
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <input type="text" id="elementSearchInput" oninput="filterElements(this.value)" placeholder="Search element by name, symbol, or group (e.g. Sodium, Cl, Group 1)..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div id="periodicGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            ${renderElementCards(PERIODIC_ELEMENTS)}
+                        </div>
+                    </div>
+                `;
+            } else if (currentRefTab === 'converter') {
+                body.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-4">
+                            <h3 class="font-bold text-sm">GCSE SI Prefix & Unit Converter</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">Value</label>
+                                    <input type="number" id="convVal" value="1" oninput="runUnitConversion()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 font-mono text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">From Prefix</label>
+                                    <select id="convFrom" onchange="runUnitConversion()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
+                                        <option value="1e9">Giga (G) ×10⁹</option>
+                                        <option value="1e6">Mega (M) ×10⁶</option>
+                                        <option value="1e3">Kilo (k) ×10³</option>
+                                        <option value="1" selected>Base Unit (m, g, J, Hz, W)</option>
+                                        <option value="1e-2">Centi (c) ×10⁻²</option>
+                                        <option value="1e-3">Milli (m) ×10⁻³</option>
+                                        <option value="1e-6">Micro (µ) ×10⁻⁶</option>
+                                        <option value="1e-9">Nano (n) ×10⁻⁹</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-500 mb-1">To Prefix</label>
+                                    <select id="convTo" onchange="runUnitConversion()" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-sm">
+                                        <option value="1e9">Giga (G) ×10⁹</option>
+                                        <option value="1e6">Mega (M) ×10⁶</option>
+                                        <option value="1e3">Kilo (k) ×10³</option>
+                                        <option value="1">Base Unit (m, g, J, Hz, W)</option>
+                                        <option value="1e-2">Centi (c) ×10⁻²</option>
+                                        <option value="1e-3" selected>Milli (m) ×10⁻³</option>
+                                        <option value="1e-6">Micro (µ) ×10⁻⁶</option>
+                                        <option value="1e-9">Nano (n) ×10⁻⁹</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="p-4 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200 dark:border-indigo-800 text-center">
+                                <p class="text-xs text-indigo-600 dark:text-indigo-300 font-semibold uppercase">Converted Result</p>
+                                <p id="convOutput" class="font-mono text-2xl font-extrabold text-indigo-700 dark:text-indigo-200 mt-1">1000</p>
+                            </div>
+                        </div>
+
+                        <!-- Common GCSE Conversions Cheat Sheet -->
+                        <div class="space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Essential Exam Conversions</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800"><strong>Volume (Chem):</strong> cm³ → dm³ (÷ 1,000)</div>
+                                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800"><strong>Microscopy (Bio):</strong> mm → µm (× 1,000)</div>
+                                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800"><strong>Time (Physics):</strong> minutes → seconds (× 60)</div>
+                                <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800"><strong>Energy (Physics):</strong> kJ → J (× 1,000)</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                runUnitConversion();
+            }
+        }
+
+        function renderElementCards(list) {
+            return list.map(el => `
+                <div class="p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-col justify-between">
+                    <div class="flex items-center justify-between text-xs font-mono text-slate-500">
+                        <span>Z=${el.z}</span>
+                        <span>Ar=${el.ar}</span>
+                    </div>
+                    <div class="my-2 text-center">
+                        <span class="text-2xl font-extrabold text-violet-600 dark:text-violet-400">${el.sym}</span>
+                        <p class="text-xs font-bold mt-0.5">${el.name}</p>
+                    </div>
+                    <div class="text-[11px] text-center text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-900 rounded-lg py-1 px-2">
+                        ${el.group} • ${el.config}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function filterElements(query) {
+            const q = query.toLowerCase().trim();
+            const filtered = PERIODIC_ELEMENTS.filter(el =>
+                el.name.toLowerCase().includes(q) ||
+                el.sym.toLowerCase().includes(q) ||
+                el.group.toLowerCase().includes(q)
+            );
+            document.getElementById('periodicGrid').innerHTML = renderElementCards(filtered);
+        }
+
+        function runUnitConversion() {
+            const val = parseFloat(document.getElementById('convVal')?.value || '0');
+            const from = parseFloat(document.getElementById('convFrom')?.value || '1');
+            const to = parseFloat(document.getElementById('convTo')?.value || '1');
+            const result = (val * from) / to;
+            const outEl = document.getElementById('convOutput');
+            if (outEl) {
+                outEl.textContent = Number.isFinite(result) ? Number(result.toPrecision(8)).toString() : '0';
+            }
+        }
+
+        // ==========================================
+        // 7. BUILT-IN POMODORO STUDY TIMER
+        // ==========================================
+        let pomoState = {
+            secondsLeft: 25 * 60,
+            running: false,
+            isBreak: false,
+            intervalId: null
+        };
+
+        function formatTime(secs) {
+            const m = Math.floor(secs / 60).toString().padStart(2, '0');
+            const s = (secs % 60).toString().padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function updatePomodoroUI() {
+            document.getElementById('pomoDisplay').textContent = formatTime(pomoState.secondsLeft);
+            const playIcon = document.getElementById('pomoPlayIcon');
+            const pauseIcon = document.getElementById('pomoPauseIcon');
+            const badge = document.getElementById('pomoModeBadge');
+
+            if (pomoState.running) {
+                playIcon.classList.add('hidden');
+                pauseIcon.classList.remove('hidden');
+            } else {
+                playIcon.classList.remove('hidden');
+                pauseIcon.classList.add('hidden');
+            }
+
+            if (pomoState.isBreak) {
+                badge.textContent = 'Break';
+                badge.className = 'hidden md:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300';
+            } else {
+                badge.textContent = 'Focus';
+                badge.className = 'hidden md:inline-block text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 dark:bg-rose-900/50 dark:text-rose-300';
+            }
+        }
+
+        function togglePomodoro() {
+            if (pomoState.running) {
+                clearInterval(pomoState.intervalId);
+                pomoState.running = false;
+            } else {
+                pomoState.running = true;
+                pomoState.intervalId = setInterval(() => {
+                    if (pomoState.secondsLeft > 0) {
+                        pomoState.secondsLeft--;
+                        updatePomodoroUI();
+                    } else {
+                        clearInterval(pomoState.intervalId);
+                        pomoState.running = false;
+                        pomoState.isBreak = !pomoState.isBreak;
+                        pomoState.secondsLeft = pomoState.isBreak ? 5 * 60 : 25 * 60;
+                        updatePomodoroUI();
+                        showToast(pomoState.isBreak ? '25-min Focus Sprint complete! Take a 5-min break.' : 'Break finished! Ready for another focus sprint?', 'success');
+                    }
+                }, 1000);
+            }
+            updatePomodoroUI();
+        }
+
+        function resetPomodoro() {
+            clearInterval(pomoState.intervalId);
+            pomoState.running = false;
+            pomoState.isBreak = false;
+            pomoState.secondsLeft = 25 * 60;
+            updatePomodoroUI();
+        }
+
+        // ==========================================
+        // 8. INITIALISE APPLICATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderSidebar();
+            renderMainView();
+            updatePomodoroUI();
+        });
+    </script>
+</body>
+</html>
