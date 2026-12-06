@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>TOP BINS — Arcade Free-Kick Challenge</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  body {
+    background: #0b132b;
+    color: #fff;
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+  #game-container {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    aspect-ratio: 16 / 10;
+    background: #1b4332;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    overflow: hidden;
+    border: 3px solid #2d6a4f;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  #hud {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+  }
+  .stat-box {
+    background: rgba(11, 19, 43, 0.75);
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.15);
+    font-size: 14px;
+  }
+  .stat-val { color: #ffd166; font-size: 18px; margin-left: 6px; }
+  #banner {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    font-size: clamp(28px, 6vw, 54px);
+    font-weight: 900;
+    text-transform: uppercase;
+    font-style: italic;
+    color: #ffd166;
+    text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-align: center;
+    white-space: nowrap;
+  }
+  #banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(11, 19, 43, 0.88);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    z-index: 10;
+  }
+  #overlay.hidden { display: none; }
+  h1 {
+    font-size: clamp(32px, 6vw, 56px);
+    font-weight: 900;
+    font-style: italic;
+    color: #ffd166;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+  }
+  p { color: #cbd5e1; max-width: 440px; line-height: 1.5; margin-bottom: 22px; font-size: 15px; }
+  button {
+    background: #06d6a0;
+    color: #0b132b;
+    border: none;
+    padding: 14px 34px;
+    font-size: 18px;
+    font-weight: 900;
+    text-transform: uppercase;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(6, 214, 160, 0.4);
+    transition: transform 0.15s;
+  }
+  button:hover { transform: scale(1.06); }
+  button:active { transform: scale(0.97); }
+  #hint {
+    position: absolute;
+    bottom: 12px;
+    width: 100%;
+    text-align: center;
+    font-size: 13px;
+    color: rgba(255,255,255,0.75);
+    pointer-events: none;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+  }
+</style>
+</head>
+<body>
+
+<div id="game-container">
+  <canvas id="pitch" width="800" height="500"></canvas>
+
+  <div id="hud">
+    <div class="stat-box">Score <span id="score" class="stat-val">0</span></div>
+    <div class="stat-box">Streak <span id="streak" class="stat-val">0x</span></div>
+    <div class="stat-box">Balls <span id="lives" class="stat-val">⚽⚽⚽⚽⚽</span></div>
+  </div>
+
+  <div id="banner">TOP BINS!</div>
+  <div id="hint">Drag backward from the ball (like a slingshot) and release to shoot!</div>
+
+  <div id="overlay">
+    <h1 id="overlay-title">TOP BINS ⚽</h1>
+    <p id="overlay-desc">Pull back from the ball and release to bend it past the keeper. Hit the glowing targets or the top corners for massive bonus points!</p>
+    <button id="start-btn">Kick Off</button>
+  </div>
+</div>
+
+<script>
+const canvas = document.getElementById('pitch');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const streakEl = document.getElementById('streak');
+const livesEl = document.getElementById('lives');
+const bannerEl = document.getElementById('banner');
+const overlay = document.getElementById('overlay');
+const overlayTitle = document.getElementById('overlay-title');
+const overlayDesc = document.getElementById('overlay-desc');
+const startBtn = document.getElementById('start-btn');
+
+// Game state
+let score = 0;
+let streak = 0;
+let lives = 5;
+let gameActive = false;
+let round = 1;
+
+// Goal geometry (perspective)
+const goal = {
+  x: 220,
+  y: 115,
+  w: 360,
+  h: 135,
+  postRadius: 6
+};
+
+// Ball state
+const ball = {
+  startX: 400,
+  startY: 425,
+  x: 400,
+  y: 425,
+  z: 0,
+  vx: 0,
+  vy: 0,
+  vz: 0,
+  curve: 0,
+  radius: 16,
+  state: 'ready', // 'ready', 'flying', 'resetting'
+  trail: []
+};
+
+// Keeper state
+const keeper = {
+  x: 400,
+  y: 215,
+  w: 44,
+  h: 64,
+  speed: 2.3,
+  dir: 1,
+  diveVx: 0,
+  diveVy: 0,
+  diving: false
+};
+
+// Optional defensive wall (appears after round 2)
+let wall = { active: false, x: 340, y: 315, w: 95, h: 48 };
+
+// Bonus target inside the goal
+let target = { x: 265, y: 150, r: 22, active: true };
+
+// Aiming drag state
+let isDragging = false;
+let dragStart = { x: 0, y: 0 };
+let dragCurrent = { x: 0, y: 0 };
+
+// Particles
+let particles = [];
+
+function showBanner(text, color = '#ffd166') {
+  bannerEl.textContent = text;
+  bannerEl.style.color = color;
+  bannerEl.classList.add('show');
+  setTimeout(() => bannerEl.classList.remove('show'), 1100);
+}
+
+function spawnParticles(x, y, color) {
+  for (let i = 0; i < 28; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 2 + Math.random() * 6;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 1,
+      color
+    });
+  }
+}
+
+function updateHUD() {
+  scoreEl.textContent = score;
+  streakEl.textContent = streak + 'x';
+  livesEl.textContent = '⚽'.repeat(Math.max(0, lives));
+}
+
+function resetShot() {
+  if (lives <= 0) {
+    gameActive = false;
+    overlayTitle.textContent = 'FULL TIME!';
+    overlayDesc.textContent = `Final Score: ${score} pts • Best Streak: ${streak}x. Think you can beat that?`;
+    startBtn.textContent = 'Play Again';
+    overlay.classList.remove('hidden');
+    return;
+  }
+
+  round++;
+  // Randomize free-kick spot slightly
+  ball.startX = 270 + Math.random() * 260;
+  ball.startY = 425;
+  ball.x = ball.startX;
+  ball.y = ball.startY;
+  ball.z = 0;
+  ball.vx = 0;
+  ball.vy = 0;
+  ball.vz = 0;
+  ball.curve = 0;
+  ball.radius = 16;
+  ball.state = 'ready';
+  ball.trail = [];
+
+  // Reset keeper & scale difficulty
+  keeper.x = goal.x + goal.w / 2;
+  keeper.y = 215;
+  keeper.diving = false;
+  keeper.diveVx = 0;
+  keeper.diveVy = 0;
+  keeper.speed = Math.min(5.2, 2.2 + round * 0.22);
+
+  // Move bonus target to a corner
+  const leftSide = Math.random() < 0.5;
+  target.x = leftSide ? goal.x + 42 : goal.x + goal.w - 42;
+  target.y = goal.y + 32 + Math.random() * 45;
+  target.active = true;
+
+  // Activate defensive wall on later shots
+  if (round >= 3 && Math.random() > 0.35) {
+    wall.active = true;
+    wall.x = (ball.startX + 400) / 2 - wall.w / 2 + (Math.random() * 40 - 20);
+  } else {
+    wall.active = false;
+  }
+}
+
+function getPointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return {
+    x: (clientX - rect.left) * (canvas.width / rect.width),
+    y: (clientY - rect.top) * (canvas.height / rect.height)
+  };
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  if (!gameActive || ball.state !== 'ready') return;
+  const pos = getPointerPos(e);
+  const dist = Math.hypot(pos.x - ball.x, pos.y - ball.y);
+  if (dist < 65) {
+    isDragging = true;
+    dragStart = { x: ball.x, y: ball.y };
+    dragCurrent = pos;
+  }
+});
+
+window.addEventListener('pointermove', (e) => {
+  if (!isDragging) return;
+  dragCurrent = getPointerPos(e);
+});
+
+window.addEventListener('pointerup', () => {
+  if (!isDragging) return;
+  isDragging = false;
+
+  const dx = dragStart.x - dragCurrent.x;
+  const dy = dragStart.y - dragCurrent.y;
+  const power = Math.hypot(dx, dy);
+
+  if (power < 20) return; // Cancel tiny accidental taps
+
+  const clampedPower = Math.min(power, 165);
+  const angle = Math.atan2(dy, dx);
+
+  // Launch physics
+  ball.vx = Math.cos(angle) * (clampedPower * 0.085);
+  ball.vy = -Math.abs(Math.sin(angle)) * (clampedPower * 0.095) - 3.2;
+  ball.vz = (clampedPower / 165) * 6.4;
+  // Add subtle swerve based on horizontal pull
+  ball.curve = -dx * 0.00055;
+  ball.state = 'flying';
+});
+
+function update() {
+  // Update keeper patrol or dive
+  if (!keeper.diving) {
+    keeper.x += keeper.speed * keeper.dir;
+    if (keeper.x > goal.x + goal.w - 30) keeper.dir = -1;
+    if (keeper.x < goal.x + 30) keeper.dir = 1;
+  } else {
+    keeper.x += keeper.diveVx;
+    keeper.y += keeper.diveVy;
+  }
+
+  // Ball flight
+  if (ball.state === 'flying') {
+    ball.trail.push({ x: ball.x, y: ball.y - ball.z, r: ball.radius });
+    if (ball.trail.length > 14) ball.trail.shift();
+
+    ball.vx += ball.curve;
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+    ball.z += ball.vz;
+    ball.vz -= 0.19; // Gravity
+    if (ball.z < 0) {
+      ball.z = 0;
+      ball.vz = -ball.vz * 0.45;
+    }
+
+    // Perspective shrink as ball approaches goal
+    const progress = Math.max(0, Math.min(1, (ball.startY - ball.y) / (ball.startY - (goal.y + goal.h))));
+    ball.radius = 16 - progress * 6.5;
+
+    // Trigger keeper dive when ball is halfway
+    if (!keeper.diving && ball.y < 310) {
+      keeper.diving = true;
+      const targetX = ball.x + ball.vx * 10;
+      keeper.diveVx = Math.max(-6.5, Math.min(6.5, (targetX - keeper.x) * 0.12));
+      keeper.diveVy = ball.z > 45 ? -2.2 : 0.4;
+    }
+
+    // Check defensive wall collision
+    if (wall.active && Math.abs(ball.y - wall.y) < 12 && ball.z < wall.h) {
+      if (ball.x > wall.x && ball.x < wall.x + wall.w) {
+        ball.vy = Math.abs(ball.vy) * 0.4;
+        ball.state = 'resetting';
+        streak = 0;
+        lives--;
+        updateHUD();
+        showBanner('BLOCKED BY WALL!', '#ef476f');
+        setTimeout(resetShot, 1100);
+        return;
+      }
+    }
+
+    // Check goal line arrival
+    const goalLineY = goal.y + goal.h;
+    if (ball.y <= goalLineY) {
+      ball.state = 'resetting';
+      const screenBallY = ball.y - ball.z;
+
+      // Check keeper save
+      const hitKeeper =
+        Math.abs(ball.x - keeper.x) < (keeper.w * 0.65 + ball.radius) &&
+        Math.abs(screenBallY - (keeper.y - 10)) < (keeper.h * 0.6 + ball.radius);
+
+      const inHorizontal = ball.x > goal.x + 6 && ball.x < goal.x + goal.w - 6;
+      const inVertical = screenBallY > goal.y + 6 && screenBallY < goalLineY + 6;
+
+      if (hitKeeper && inHorizontal && inVertical) {
+        streak = 0;
+        lives--;
+        updateHUD();
+        showBanner('SAVED BY KEEPER!', '#ef476f');
+      } else if (inHorizontal && inVertical) {
+        // GOAL!
+        streak++;
+        let pts = 100 * streak;
+        let msg = 'GOAL!';
+        let color = '#06d6a0';
+
+        // Check bonus target
+        const hitTarget = target.active && Math.hypot(ball.x - target.x, screenBallY - target.y) < target.r + ball.radius;
+        // Check Top Bins (upper corners)
+        const isTopBins = screenBallY < goal.y + 48 && (ball.x < goal.x + 75 || ball.x > goal.x + goal.w - 75);
+
+        if (hitTarget) {
+          pts += 250;
+          msg = 'BULLSEYE! +250';
+          color = '#ffd166';
+          spawnParticles(target.x, target.y, '#ffd166');
+        } else if (isTopBins) {
+          pts += 150;
+          msg = 'TOP BINS! 🔥';
+          color = '#ffd166';
+          spawnParticles(ball.x, screenBallY, '#ffd166');
+        } else {
+          spawnParticles(ball.x, screenBallY, '#06d6a0');
+        }
+
+        score += pts;
+        updateHUD();
+        showBanner(msg, color);
+      } else {
+        // Missed wide or over the bar
+        streak = 0;
+        lives--;
+        updateHUD();
+        showBanner(screenBallY <= goal.y ? 'OVER THE BAR!' : 'WIDE!', '#ef476f');
+      }
+
+      setTimeout(resetShot, 1200);
+    }
+  }
+
+  // Update particles
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= 0.025;
+  });
+  particles = particles.filter(p => p.life > 0);
+}
+
+function drawPitch() {
+  // Sky / stadium stands
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, 250);
+  skyGrad.addColorStop(0, '#0b132b');
+  skyGrad.addColorStop(1, '#1c2541');
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, canvas.width, 250);
+
+  // Stadium crowd dots
+  ctx.fillStyle = 'rgba(255,255,255,0.08)';
+  for (let row = 0; row < 5; row++) {
+    for (let col = 0; col < 55; col++) {
+      ctx.beginPath();
+      ctx.arc(col * 15 + (row % 2) * 7, 155 + row * 16, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  // Grass stripes
+  const stripeCount = 8;
+  const startY = 250;
+  const stripeH = (canvas.height - startY) / stripeCount;
+  for (let i = 0; i < stripeCount; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#2d6a4f' : '#245841';
+    ctx.fillRect(0, startY + i * stripeH, canvas.width, stripeH + 1);
+  }
+
+  // Penalty box lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(110, 250);
+  ctx.lineTo(55, 395);
+  ctx.lineTo(745, 395);
+  ctx.lineTo(690, 250);
+  ctx.stroke();
+
+  // Penalty spot
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.beginPath();
+  ctx.ellipse(400, 345, 6, 3, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawGoal() {
+  // Net background
+  ctx.fillStyle = 'rgba(255,255,255,0.12)';
+  ctx.fillRect(goal.x, goal.y, goal.w, goal.h);
+
+  // Net mesh lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+  ctx.lineWidth = 1;
+  for (let x = goal.x; x <= goal.x + goal.w; x += 18) {
+    ctx.beginPath();
+    ctx.moveTo(x, goal.y);
+    ctx.lineTo(x, goal.y + goal.h);
+    ctx.stroke();
+  }
+  for (let y = goal.y; y <= goal.y + goal.h; y += 18) {
+    ctx.beginPath();
+    ctx.moveTo(goal.x, y);
+    ctx.lineTo(goal.x + goal.w, y);
+    ctx.stroke();
+  }
+
+  // Bonus target
+  if (target.active) {
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 209, 102, 0.25)';
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#ffd166';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(target.x, target.y, target.r * 0.45, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffd166';
+    ctx.fill();
+  }
+
+  // Goalposts & crossbar
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 8;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(goal.x, goal.y + goal.h);
+  ctx.lineTo(goal.x, goal.y);
+  ctx.lineTo(goal.x + goal.w, goal.y);
+  ctx.lineTo(goal.x + goal.w, goal.y + goal.h);
+  ctx.stroke();
+}
+
+function drawKeeper() {
+  ctx.save();
+  ctx.translate(keeper.x, keeper.y);
+  if (keeper.diving) {
+    ctx.rotate(keeper.diveVx > 0 ? 0.65 : -0.65);
+  }
+  // Shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
+  ctx.beginPath();
+  ctx.ellipse(0, 32, 22, 6, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Jersey
+  ctx.fillStyle = '#ff9f1c';
+  ctx.beginPath();
+  ctx.roundRect(-16, -24, 32, 36, 6);
+  ctx.fill();
+
+  // Arms & Gloves
+  ctx.strokeStyle = '#ff9f1c';
+  ctx.lineWidth = 7;
+  ctx.beginPath();
+  ctx.moveTo(-16, -16);
+  ctx.lineTo(-28, keeper.diving ? -28 : -4);
+  ctx.moveTo(16, -16);
+  ctx.lineTo(28, keeper.diving ? -28 : -4);
+  ctx.stroke();
+
+  ctx.fillStyle = '#06d6a0';
+  ctx.beginPath();
+  ctx.arc(-28, keeper.diving ? -28 : -4, 6, 0, Math.PI * 2);
+  ctx.arc(28, keeper.diving ? -28 : -4, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Head
+  ctx.fillStyle = '#f4a261';
+  ctx.beginPath();
+  ctx.arc(0, -34, 11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawWall() {
+  if (!wall.active) return;
+  const players = 3;
+  const spacing = wall.w / players;
+  for (let i = 0; i < players; i++) {
+    const px = wall.x + i * spacing + spacing / 2;
+    const py = wall.y;
+    ctx.fillStyle = 'rgba(0,0,0,0.3)';
+    ctx.beginPath();
+    ctx.ellipse(px, py + 12, 13, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ef476f';
+    ctx.beginPath();
+    ctx.roundRect(px - 11, py - 34, 22, 36, 5);
+    ctx.fill();
+
+    ctx.fillStyle = '#f4a261';
+    ctx.beginPath();
+    ctx.arc(px, py - 42, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function drawAimLine() {
+  if (!isDragging) return;
+  const dx = dragStart.x - dragCurrent.x;
+  const dy = dragStart.y - dragCurrent.y;
+  const power = Math.min(Math.hypot(dx, dy), 165);
+  const angle = Math.atan2(dy, dx);
+
+  // Dotted trajectory preview
+  ctx.fillStyle = '#ffd166';
+  for (let i = 1; i <= 8; i++) {
+    const t = i * 18;
+    const px = ball.x + Math.cos(angle) * (power * 0.085) * (t / 14);
+    const py = ball.y - Math.abs(Math.sin(angle)) * (power * 0.095) * (t / 14);
+    ctx.globalAlpha = 1 - i * 0.1;
+    ctx.beginPath();
+    ctx.arc(px, py, 5 - i * 0.35, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawBall() {
+  // Trail
+  ball.trail.forEach((t, idx) => {
+    ctx.globalAlpha = (idx / ball.trail.length) * 0.35;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(t.x, t.y, t.r * 0.85, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+
+  // Ground shadow
+  ctx.fillStyle = 'rgba(0,0,0,0.38)';
+  ctx.beginPath();
+  ctx.ellipse(ball.x, ball.y + ball.radius * 0.7, ball.radius * 0.95, ball.radius * 0.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Ball sphere (elevated by z)
+  const drawY = ball.y - ball.z;
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(ball.x, drawY, ball.radius, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = '#1e293b';
+  ctx.stroke();
+
+  // Pentagon pattern
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath();
+  ctx.arc(ball.x, drawY, ball.radius * 0.38, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawParticles() {
+  particles.forEach(p => {
+    ctx.globalAlpha = p.life;
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+}
+
+function loop() {
+  update();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  drawPitch();
+  drawGoal();
+  drawKeeper();
+  drawWall();
+  drawAimLine();
+  drawBall();
+  drawParticles();
+  requestAnimationFrame(loop);
+}
+
+startBtn.addEventListener('click', () => {
+  score = 0;
+  streak = 0;
+  lives = 5;
+  round = 0;
+  gameActive = true;
+  overlay.classList.add('hidden');
+  updateHUD();
+  resetShot();
+});
+
+loop();
+</script>
+</body>
+</html>
